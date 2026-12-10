@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildMappedPdfFields,
+  calculateAgeYears,
+  createInitialFormData,
+  formatDisplayDate,
+  isRegistrationAfterOneYear,
+  shouldShowSpouse,
+  validateMandatoryFields,
+} from '../formMapper';
+import { toPunjabi } from '../punjabiTransliterator';
+
+describe('punjabiTransliterator', () => {
+  it('translates official Punjab districts and terms accurately', () => {
+    expect(toPunjabi('Ludhiana')).toBe('ਲੁਧਿਆਣਾ');
+    expect(toPunjabi('Amritsar')).toBe('ਅੰਮ੍ਰਿਤਸਰ');
+    expect(toPunjabi('Civil Hospital, Ludhiana, Punjab')).toBe(
+      'ਸਿਵਲ ਹਸਪਤਾਲ, ਲੁਧਿਆਣਾ, ਪੰਜਾਬ'
+    );
+  });
+
+  it('transliterates Punjabi names cleanly', () => {
+    const out = toPunjabi('Gurpreet Singh');
+    expect(out).toContain('ਸਿੰਘ');
+    expect(out).toMatch(/[\u0A00-\u0A7F]/);
+  });
+
+  it('preserves existing Gurmukhi input untouched', () => {
+    expect(toPunjabi('ਮਨਪ੍ਰੀਤ ਕੌਰ')).toBe('ਮਨਪ੍ਰੀਤ ਕੌਰ');
+  });
+});
+
+describe('formMapper conditional logic & mapping', () => {
+  it('handles correspondence same as permanent address auto-copy', () => {
+    const data = createInitialFormData();
+    data.applicantPermanentAddress = 'H.No 42, Model Town';
+    data.applicantPermanentPin = '141002';
+    data.applicantPermanentDistrict = 'Ludhiana';
+    data.correspondenceSameAsPermanent = true;
+
+    const mapped = buildMappedPdfFields(data);
+    const corrAddr = mapped.find((f) => f.id === 'p1_corrAddr');
+    const corrPin = mapped.find((f) => f.id === 'p1_corrPin');
+    const corrCheck = mapped.find((f) => f.id === 'p1_corrSame');
+
+    expect(corrAddr?.value).toBe('H.No 42, Model Town');
+    expect(corrAddr?.source).toBe('auto-mapped');
+    expect(corrPin?.value).toBe('141002');
+    expect(corrCheck?.checked).toBe(true);
+  });
+
+  it('shows spouse field only for Married, Separated, or Widowed', () => {
+    expect(shouldShowSpouse('Married')).toBe(true);
+    expect(shouldShowSpouse('Separated')).toBe(true);
+    expect(shouldShowSpouse('Widowed')).toBe(true);
+    expect(shouldShowSpouse('Unmarried')).toBe(false);
+    expect(shouldShowSpouse('Divorced')).toBe(false);
+  });
+
+  it('detects registration after one year accurately', () => {
+    expect(isRegistrationAfterOneYear('2020-01-15', '2026-01-01')).toBe(true);
+    expect(isRegistrationAfterOneYear('2025-10-01', '2026-01-01')).toBe(false);
+  });
+
+  it('maps up to 4 NAC entries on Page 3', () => {
+    const data = createInitialFormData();
+    data.nacEntries = [
+      { certificateNo: 'NAC-01', issueDate: '2026-01-01', fromDate: '2020-01-01', toDate: '2020-12-31' },
+      { certificateNo: 'NAC-02', issueDate: '2026-01-01', fromDate: '2021-01-01', toDate: '2021-12-31' },
+      { certificateNo: 'NAC-03', issueDate: '2026-01-01', fromDate: '2022-01-01', toDate: '2022-12-31' },
+      { certificateNo: 'NAC-04', issueDate: '2026-01-01', fromDate: '2023-01-01', toDate: '2023-12-31' },
+    ];
+    const mapped = buildMappedPdfFields(data);
+    expect(mapped.find((f) => f.id === 'p3_nac_1_no')?.value).toBe('NAC-01');
+    expect(mapped.find((f) => f.id === 'p3_nac_4_no')?.value).toBe('NAC-04');
+    expect(mapped.find((f) => f.id === 'p3_nac_1_issue')?.value).toBe('01/01/2026');
+  });
+
+  it('maps Self-Declaration pages 6-7 when registration is >1 year', () => {
+    const data = createInitialFormData();
+    data.applicantName = 'Harpreet Singh';
+    data.childName = 'Simran Kaur';
+    data.childDob = '2018-05-10';
+    data.declarationDate = '2026-06-01';
+
+    const mapped = buildMappedPdfFields(data);
+    expect(mapped.some((f) => f.page === 6)).toBe(true);
+    expect(mapped.some((f) => f.page === 7)).toBe(true);
+    expect(mapped.find((f) => f.id === 'p7_date_1')?.value).toBe('01/06/2026');
+  });
+
+  it('never fabricates missing mandatory fields', () => {
+    const data = createInitialFormData();
+    const missing = validateMandatoryFields(data);
+    expect(missing.length).toBeGreaterThan(10);
+    const mapped = buildMappedPdfFields(data);
+    expect(mapped.find((f) => f.id === 'p1_applicantName')?.value).toBe('');
+  });
+
+  it('formats dates and calculates age accurately', () => {
+    expect(formatDisplayDate('2024-03-09')).toBe('09/03/2024');
+    expect(calculateAgeYears('2000-06-01', '2026-06-01')).toBe('26');
+    expect(calculateAgeYears('2000-06-02', '2026-06-01')).toBe('25');
+  });
+});

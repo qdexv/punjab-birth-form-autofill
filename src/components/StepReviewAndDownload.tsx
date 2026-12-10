@@ -1,0 +1,378 @@
+import React, { useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  Eye,
+  Loader2,
+  Trash2,
+  Sparkles,
+  UserCheck,
+} from 'lucide-react';
+import type {
+  BirthFormData,
+  FieldValueSource,
+  MappedPdfField,
+  PdfAnalysisResult,
+} from '../types/form';
+import { buildMappedPdfFields, validateMandatoryFields } from '../utils/formMapper';
+import { generateFilledPdf } from '../utils/pdfFiller';
+
+interface StepReviewAndDownloadProps {
+  originalPdfBytes: ArrayBuffer;
+  analysis: PdfAnalysisResult;
+  formData: BirthFormData;
+  punjabiOverrides: Record<string, string>;
+  aiTranslatedFields: Record<string, string>;
+  onOverrideField: (fieldId: string, newValue: string) => void;
+  onBack: () => void;
+  onClearSession: () => void;
+}
+
+const SOURCE_BADGE: Record<FieldValueSource, { label: string; cls: string }> = {
+  user: { label: 'User Provided', cls: 'bg-slate-100 text-slate-700 border-slate-200' },
+  'auto-mapped': { label: 'Auto-Mapped', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+  'ai-transliterated': { label: 'Auto Punjabi', cls: 'bg-purple-50 text-purple-700 border-purple-200' },
+  'ai-translated': { label: 'AI Translated', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+  'user-edited': { label: 'User Edited', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+};
+
+export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
+  originalPdfBytes,
+  analysis,
+  formData,
+  punjabiOverrides,
+  aiTranslatedFields,
+  onOverrideField,
+  onBack,
+  onClearSession,
+}) => {
+  const [selectedPage, setSelectedPage] = useState<number>(1);
+  const [confirmed, setConfirmed] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [downloadedOnce, setDownloadedOnce] = useState(false);
+
+  // Merge user-edited English overrides too
+  const [englishOverrides, setEnglishOverrides] = useState<Record<string, string>>({});
+
+  const mappedFields: MappedPdfField[] = useMemo(() => {
+    const base = buildMappedPdfFields(formData, punjabiOverrides, aiTranslatedFields);
+    return base.map((f) => {
+      if (f.kind === 'text' && englishOverrides[f.id] !== undefined) {
+        return { ...f, value: englishOverrides[f.id], source: 'user-edited' };
+      }
+      return f;
+    });
+  }, [formData, punjabiOverrides, aiTranslatedFields, englishOverrides]);
+
+  const missingWarnings = useMemo(() => validateMandatoryFields(formData), [formData]);
+
+  const pageFields = useMemo(
+    () => mappedFields.filter((f) => f.page === selectedPage),
+    [mappedFields, selectedPage]
+  );
+
+  const currentPageAnalysis = analysis.pages[selectedPage - 1];
+
+  const handleDownload = async () => {
+    setIsGenerating(true);
+    setDownloadError(null);
+    try {
+      const filledBytes = await generateFilledPdf(originalPdfBytes, mappedFields, analysis);
+      const blob = new Blob([filledBytes as BlobPart], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const baseName = analysis.fileName.replace(/\.pdf$/i, '');
+      a.download = `${baseName}-FILLED.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      setDownloadedOnce(true);
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : 'Failed to generate filled PDF');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Missing Mandatory Fields Warning */}
+      {missingWarnings.length > 0 ? (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <h3 className="text-sm font-semibold text-amber-900">
+                {missingWarnings.length} Mandatory Field(s) Missing
+              </h3>
+              <p className="text-xs text-amber-800">
+                Missing values are left blank (never fabricated). You can go back to fill them or edit inline below:
+              </p>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {missingWarnings.slice(0, 12).map((w) => (
+                  <span
+                    key={w.id}
+                    className="text-[11px] bg-white border border-amber-300 text-amber-900 px-2 py-0.5 rounded"
+                  >
+                    Page {w.page}: {w.label}
+                  </span>
+                ))}
+                {missingWarnings.length > 12 && (
+                  <span className="text-[11px] text-amber-800 font-medium">
+                    +{missingWarnings.length - 12} more
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center gap-2.5 text-sm text-emerald-900">
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+          <span>All mandatory fields are populated. Review the mapped preview below before downloading.</span>
+        </div>
+      )}
+
+      {/* Split View: Field Editor (Left) + Visual Page Preview (Right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left: Editable Mapped Fields */}
+        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col max-h-[760px]">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-3 flex-wrap">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900">
+                Review & Edit Mapped Values — Page {selectedPage}
+              </h3>
+              <p className="text-xs text-slate-500">
+                Edit any English or Punjabi (ਪੰਜਾਬੀ) field below. Changes update the live preview immediately.
+              </p>
+            </div>
+          </div>
+
+          {/* Page Selector Pills */}
+          <div className="flex flex-wrap gap-1.5 mb-3">
+            {Array.from({ length: analysis.pageCount }, (_, i) => i + 1).map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setSelectedPage(p)}
+                className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer ${
+                  selectedPage === p
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                Page {p}
+              </button>
+            ))}
+          </div>
+
+          <div className="overflow-y-auto space-y-2.5 pr-1 flex-1">
+            {pageFields.map((field) => {
+              const badge = SOURCE_BADGE[field.source];
+              return (
+                <div
+                  key={field.id}
+                  className="p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-slate-800">{field.label}</span>
+                    <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${badge.cls}`}>
+                      {field.source === 'ai-transliterated' || field.source === 'ai-translated' ? (
+                        <span className="inline-flex items-center gap-1">
+                          <Sparkles className="w-2.5 h-2.5" />
+                          {badge.label}
+                        </span>
+                      ) : (
+                        badge.label
+                      )}
+                    </span>
+                  </div>
+
+                  {field.kind === 'checkbox' ? (
+                    <div className="text-xs text-slate-700 flex items-center gap-1.5">
+                      <span
+                        className={`inline-block w-4 h-4 text-center leading-4 rounded border ${
+                          field.checked
+                            ? 'bg-indigo-600 text-white border-indigo-600'
+                            : 'bg-white border-slate-300'
+                        }`}
+                      >
+                        {field.checked ? '✓' : ''}
+                      </span>
+                      <span>{field.checked ? 'Checked' : 'Unchecked'}</span>
+                    </div>
+                  ) : (
+                    <input
+                      type="text"
+                      value={field.value}
+                      onChange={(e) => {
+                        if (field.kind === 'punjabi') {
+                          onOverrideField(field.id, e.target.value);
+                        } else {
+                          setEnglishOverrides((prev) => ({ ...prev, [field.id]: e.target.value }));
+                        }
+                      }}
+                      placeholder={field.mandatory ? 'Missing — enter value' : 'Empty'}
+                      className={`w-full rounded border px-2.5 py-1.5 text-xs bg-white text-slate-900 ${
+                        field.kind === 'punjabi' ? 'font-punjabi' : ''
+                      } ${
+                        field.mandatory && !field.value.trim()
+                          ? 'border-amber-400 bg-amber-50/40'
+                          : 'border-slate-300'
+                      }`}
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right: Visual Page Preview with Live Overlay */}
+        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <Eye className="w-4 h-4 text-indigo-600" />
+              Live Layout Preview — Page {selectedPage} of {analysis.pageCount}
+            </div>
+            <span className="text-[11px] text-slate-500">
+              Signatures, photos & stamps left blank
+            </span>
+          </div>
+
+          {currentPageAnalysis ? (
+            <div className="relative w-full border border-slate-300 rounded-lg overflow-hidden bg-white">
+              <img
+                src={currentPageAnalysis.previewDataUrl}
+                alt={`Page ${selectedPage} preview`}
+                className="w-full h-auto block select-none"
+              />
+              {/* Live positioned overlay */}
+              <div className="absolute inset-0 pointer-events-none">
+                {pageFields.map((field) => {
+                  const left = `${(field.box.x + currentPageAnalysis.offsetX) * 100}%`;
+                  const top = `${(field.box.y + currentPageAnalysis.offsetY) * 100}%`;
+                  const width = `${field.box.width * 100}%`;
+                  const height = `${field.box.height * 100}%`;
+
+                  if (field.kind === 'checkbox') {
+                    if (!field.checked) return null;
+                    return (
+                      <div
+                        key={field.id}
+                        style={{ left, top, width, height }}
+                        className="absolute flex items-center justify-center text-indigo-700 font-bold text-xs leading-none"
+                      >
+                        ✓
+                      </div>
+                    );
+                  }
+
+                  if (!field.value.trim()) return null;
+
+                  return (
+                    <div
+                      key={field.id}
+                      style={{ left, top, width, height }}
+                      className={`absolute text-[8px] sm:text-[8.5px] leading-none text-indigo-950 font-medium bg-indigo-50/35 px-0.5 overflow-hidden ${
+                        field.kind === 'punjabi' ? 'font-punjabi' : ''
+                      }`}
+                    >
+                      {field.value}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="p-8 text-center text-xs text-slate-500">No page preview available.</div>
+          )}
+        </div>
+      </div>
+
+      {/* Confirmation & Download Footer */}
+      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <label className="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={confirmed}
+            onChange={(e) => setConfirmed(e.target.checked)}
+            className="mt-0.5 rounded border-slate-300 text-indigo-600"
+          />
+          <span>
+            I have reviewed all English and Punjabi entries above. I understand this tool does{' '}
+            <strong>not</strong> submit the application, and that applicant/beneficiary photographs,
+            signatures, thumb impressions, witness signatures, and official stamps must be completed
+            after printing.
+          </span>
+        </label>
+
+        {downloadError && (
+          <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800">
+            {downloadError}
+          </div>
+        )}
+
+        {downloadedOnce && (
+          <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between flex-wrap gap-2">
+            <span className="flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-emerald-600" />
+              Completed 7-page PDF downloaded. Click "Clear Temporary Data" to wipe all personal details from browser memory.
+            </span>
+            <button
+              type="button"
+              onClick={onClearSession}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 font-medium hover:bg-emerald-100 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Clear Temporary Data
+            </button>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={onBack}
+            className="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 cursor-pointer"
+          >
+            ← Back to Form
+          </button>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onClearSession}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 text-sm font-medium cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" />
+              Clear Data
+            </button>
+            <button
+              type="button"
+              disabled={!confirmed || isGenerating}
+              onClick={handleDownload}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-medium shadow-sm cursor-pointer"
+            >
+              {isGenerating ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Generating 7-Page PDF...
+                </>
+              ) : (
+                <>
+                  <Download className="w-4 h-4" />
+                  Download Completed 7-Page PDF
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

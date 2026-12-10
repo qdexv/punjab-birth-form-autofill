@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: punjab-birth-form-autofill
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /route
+    envVars:
+      - key: NODE_VERSION
+        value: 22
