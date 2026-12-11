@@ -55,8 +55,9 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [downloadedOnce, setDownloadedOnce] = useState(false);
 
-  // Merge user-edited English overrides and re-sync paired Punjabi fields
+  // Merge user-edited English overrides, checkbox overrides, and re-sync paired Punjabi fields
   const [englishOverrides, setEnglishOverrides] = useState<Record<string, string>>({});
+  const [checkboxOverrides, setCheckboxOverrides] = useState<Record<string, boolean>>({});
 
   const EN_TO_PA_PAIR: Record<string, string> = {
     p1_childName_en: 'p1_childName_pa',
@@ -82,6 +83,10 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
         ? buildIssuancePdfFields(formData, punjabiOverrides, aiTranslatedFields)
         : buildMappedPdfFields(formData, punjabiOverrides, aiTranslatedFields);
     return base.map((f) => {
+      if (f.kind === 'checkbox' && checkboxOverrides[f.id] !== undefined) {
+        const checked = checkboxOverrides[f.id];
+        return { ...f, checked, value: checked ? '✓' : '', source: 'user-edited' };
+      }
       if (f.kind === 'text' && englishOverrides[f.id] !== undefined) {
         return { ...f, value: englishOverrides[f.id], source: 'user-edited' };
       }
@@ -97,7 +102,7 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
       }
       return f;
     });
-  }, [formData, punjabiOverrides, aiTranslatedFields, englishOverrides]);
+  }, [formData, punjabiOverrides, aiTranslatedFields, englishOverrides, checkboxOverrides, analysis.formType]);
 
   const missingWarnings = useMemo(
     () =>
@@ -232,18 +237,20 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
                   </div>
 
                   {field.kind === 'checkbox' ? (
-                    <div className="text-xs text-slate-700 flex items-center gap-1.5">
-                      <span
-                        className={`inline-block w-4 h-4 text-center leading-4 rounded border ${
-                          field.checked
-                            ? 'bg-indigo-600 text-white border-indigo-600'
-                            : 'bg-white border-slate-300'
-                        }`}
-                      >
-                        {field.checked ? '✓' : ''}
-                      </span>
-                      <span>{field.checked ? 'Checked' : 'Unchecked'}</span>
-                    </div>
+                    <label className="text-xs text-slate-700 inline-flex items-center gap-2 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(field.checked)}
+                        onChange={(e) =>
+                          setCheckboxOverrides((prev) => ({
+                            ...prev,
+                            [field.id]: e.target.checked,
+                          }))
+                        }
+                        className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                      />
+                      <span>{field.checked ? 'Checked (Ticked)' : 'Unchecked — click to tick'}</span>
+                    </label>
                   ) : (
                     <div className="space-y-1">
                       <input
