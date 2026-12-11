@@ -1,7 +1,7 @@
 import * as pdfjsLib from 'pdfjs-dist';
 import type { TextItem } from 'pdfjs-dist/types/src/display/api';
 import { createWorker } from 'tesseract.js';
-import type { PageAnalysis, PdfAnalysisResult } from '../types/form';
+import type { FormType, PageAnalysis, PdfAnalysisResult } from '../types/form';
 
 // Configure pdf.js worker for Vite bundling
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
@@ -22,7 +22,7 @@ interface AnchorRef {
   expectedY: number;
 }
 
-const PAGE_ANCHORS: Record<number, AnchorRef> = {
+const PAGE_ANCHORS_7P: Record<number, AnchorRef> = {
   1: { pattern: /1\.\s*Name/i, expectedX: 0.075, expectedY: 0.346 },
   2: { pattern: /24\.\s*Child/i, expectedX: 0.075, expectedY: 0.118 },
   3: { pattern: /39\s*\.\s*Information/i, expectedX: 0.072, expectedY: 0.258 },
@@ -30,6 +30,12 @@ const PAGE_ANCHORS: Record<number, AnchorRef> = {
   5: { pattern: /Witness\s*1/i, expectedX: 0.088, expectedY: 0.217 },
   6: { pattern: /Self-Declaration/i, expectedX: 0.44, expectedY: 0.118 },
   7: { pattern: /10\.\s*/, expectedX: 0.06, expectedY: 0.11 },
+};
+
+const PAGE_ANCHORS_3P: Record<number, AnchorRef> = {
+  1: { pattern: /1\.\s*Name/i, expectedX: 0.059, expectedY: 0.325 },
+  2: { pattern: /27\.\s*Name/i, expectedX: 0.060, expectedY: 0.128 },
+  3: { pattern: /44\.\s*Name/i, expectedX: 0.060, expectedY: 0.205 },
 };
 
 function extractDetectedLabels(texts: string[]): string[] {
@@ -123,7 +129,8 @@ export async function analyzePdfFile(
     // Anchor calibration from PDF text layer
     let offsetX = 0;
     let offsetY = 0;
-    const anchor = PAGE_ANCHORS[pageNum];
+    const anchorMap = pageCount === 3 ? PAGE_ANCHORS_3P : PAGE_ANCHORS_7P;
+    const anchor = anchorMap[pageNum];
     if (anchor && textItems.length > 0) {
       const match = textItems.find((t) => anchor.pattern.test(t.str));
       if (match && match.transform) {
@@ -197,11 +204,18 @@ export async function analyzePdfFile(
     message: 'PDF analysis complete.',
   });
 
+  const allLabels = pages.flatMap((p) => p.detectedLabels).join(' ');
+  const isIssuance3p =
+    pageCount === 3 ||
+    /Issuance of Birth Certificate|Non Availability Certificate/i.test(allLabels);
+  const formType: FormType = isIssuance3p ? 'issuance-nac-3p' : 'delayed-birth-7p';
+
   return {
     fileName,
     fileSizeBytes: bytes.byteLength,
     pageCount,
-    isExpectedSevenPageForm: pageCount === 7,
+    formType,
+    isExpectedSevenPageForm: pageCount === 7 || pageCount === 3,
     hasAcroFormFields: acroFormFieldNames.length > 0,
     acroFormFieldNames,
     isScannedPdf: anyScanned,

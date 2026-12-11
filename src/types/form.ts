@@ -1,3 +1,4 @@
+export type FormType = 'delayed-birth-7p' | 'issuance-nac-3p';
 export type Gender = '' | 'Male' | 'Female' | 'Transgender';
 export type MaritalStatus = '' | 'Married' | 'Unmarried' | 'Divorced' | 'Separated' | 'Widowed';
 export type RegionType = '' | 'Rural' | 'Urban';
@@ -84,6 +85,7 @@ export interface BirthFormData {
   childAgeIfUnknown: string;
   childMaritalStatus: MaritalStatus;
   childSpouseName: string;
+  childSpouseAddress: string;
   motherAgeAtBirth: string;
   birthOrder: string;
   parentsAddressAtBirth: string;
@@ -126,6 +128,19 @@ export interface BirthFormData {
   selfDeclTotalLiveChildren: string;
   selfDeclSiblings: SiblingRow[];
   selfDeclPurpose: string;
+
+  // 3-Page Issuance / NAC Form Specific Fields
+  isBirthCertAvailable: '' | 'Yes' | 'No';
+  prevBirthRegNo: string;
+  prevBirthRegDate: string;
+  copiesRequired: string;
+  ruralPoliceStation: string;
+  ruralRevenueBlock: string;
+  ruralPhcChcName: string;
+  urbanMunicipalBody: string;
+  nacSearchYears: '' | '1' | '2' | '3';
+  nacSearchFromYear: string;
+  nacSearchToYear: string;
 }
 
 export type FieldValueSource = 'user' | 'auto-mapped' | 'ai-transliterated' | 'ai-translated' | 'user-edited';
@@ -182,6 +197,7 @@ export interface PdfAnalysisResult {
   fileName: string;
   fileSizeBytes: number;
   pageCount: number;
+  formType: FormType;
   isExpectedSevenPageForm: boolean;
   hasAcroFormFields: boolean;
   acroFormFieldNames: string[];

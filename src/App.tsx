@@ -125,8 +125,9 @@ export function App() {
           />
         )}
 
-        {step === 2 && (
+        {step === 2 && analysis && (
           <StepFormWizard
+            formType={analysis.formType}
             data={formData}
             onChange={setFormData}
             aiTranslatedFields={aiTranslatedFields}

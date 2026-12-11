@@ -46,6 +46,7 @@ export const createInitialFormData = (): BirthFormData => ({
   childAgeIfUnknown: '',
   childMaritalStatus: '',
   childSpouseName: '',
+  childSpouseAddress: '',
   motherAgeAtBirth: '',
   birthOrder: '',
   parentsAddressAtBirth: '',
@@ -98,6 +99,18 @@ export const createInitialFormData = (): BirthFormData => ({
   selfDeclTotalLiveChildren: '',
   selfDeclSiblings: [{ birthOrder: '1', name: '', gender: '', dob: '' }],
   selfDeclPurpose: '',
+
+  isBirthCertAvailable: '',
+  prevBirthRegNo: '',
+  prevBirthRegDate: '',
+  copiesRequired: '',
+  ruralPoliceStation: '',
+  ruralRevenueBlock: '',
+  ruralPhcChcName: '',
+  urbanMunicipalBody: '',
+  nacSearchYears: '',
+  nacSearchFromYear: '',
+  nacSearchToYear: '',
 });
 
 export function shouldShowSpouse(status: MaritalStatus): boolean {

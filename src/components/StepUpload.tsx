@@ -38,11 +38,11 @@ export const StepUpload: React.FC<StepUploadProps> = ({
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">
-              1. Upload Original Punjab Birth Registration PDF (Form No. 1)
+              1. Upload Original Punjab Birth Form PDF
             </h2>
             <p className="text-sm text-slate-600 mt-1">
-              Upload the 7-page <strong>Delayed Registration of Birth (Information Form No. 1)</strong> PDF.
-              Supports both digital PDFs and scanned PDFs via local browser OCR.
+              Supports both the 7-page <strong>Delayed Registration of Birth (Form No. 1)</strong> and the 3-page{' '}
+              <strong>Issuance of Birth Certificate / Non-Availability Certificate</strong> PDF (digital or scanned).
             </p>
           </div>
           <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
@@ -145,11 +145,18 @@ export const StepUpload: React.FC<StepUploadProps> = ({
               <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-2">
                 <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                 <div>
-                  Expected the 7-page Punjab Delayed Birth Registration Form No. 1, but this PDF has{' '}
+                  Expected a 7-page Delayed Birth Registration or 3-page Issuance/NAC form, but this PDF has{' '}
                   <strong>{analysis.pageCount}</strong> page(s). Mapping will still apply to matching page numbers.
                 </div>
               </div>
             )}
+
+            <div className="p-3 rounded-lg bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 font-medium">
+              Detected Form:{' '}
+              {analysis.formType === 'issuance-nac-3p'
+                ? 'Issuance of Birth Certificate / Non Availability Certificate (3-Page Form)'
+                : 'Delayed Registration of Birth — Information Form No. 1 (7-Page Form)'}
+            </div>
 
             <div className="border border-slate-200 rounded-lg p-4 bg-slate-50/70">
               <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">

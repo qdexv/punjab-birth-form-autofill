@@ -16,6 +16,7 @@ import type {
   PdfAnalysisResult,
 } from '../types/form';
 import { buildMappedPdfFields, validateMandatoryFields } from '../utils/formMapper';
+import { buildIssuancePdfFields, validateIssuanceMandatoryFields } from '../utils/issuanceFormMapper';
 import { generateFilledPdf } from '../utils/pdfFiller';
 import { toPunjabi } from '../utils/punjabiTransliterator';
 
@@ -65,10 +66,21 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
     p3_homeAddr_en: 'p3_homeAddr_pa',
     p3_infName_en: 'p3_infName_pa',
     p3_infAddr_en: 'p3_infAddr_pa',
+    i2_childName_en: 'i2_childName_pa',
+    i2_father_en: 'i2_father_pa',
+    i2_mother_en: 'i2_mother_pa',
+    i2_grand_en: 'i2_grand_pa',
+    i2_parentsBirth_en: 'i2_parentsBirth_pa',
+    i2_parentsPerm_en: 'i2_parentsPerm_pa',
+    i2_instName_en: 'i2_instName_pa',
+    i2_birthAddr_en: 'i2_birthAddr_pa',
   };
 
   const mappedFields: MappedPdfField[] = useMemo(() => {
-    const base = buildMappedPdfFields(formData, punjabiOverrides, aiTranslatedFields);
+    const base =
+      analysis.formType === 'issuance-nac-3p'
+        ? buildIssuancePdfFields(formData, punjabiOverrides, aiTranslatedFields)
+        : buildMappedPdfFields(formData, punjabiOverrides, aiTranslatedFields);
     return base.map((f) => {
       if (f.kind === 'text' && englishOverrides[f.id] !== undefined) {
         return { ...f, value: englishOverrides[f.id], source: 'user-edited' };
@@ -87,7 +99,13 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
     });
   }, [formData, punjabiOverrides, aiTranslatedFields, englishOverrides]);
 
-  const missingWarnings = useMemo(() => validateMandatoryFields(formData), [formData]);
+  const missingWarnings = useMemo(
+    () =>
+      analysis.formType === 'issuance-nac-3p'
+        ? validateIssuanceMandatoryFields(formData)
+        : validateMandatoryFields(formData),
+    [formData, analysis.formType]
+  );
 
   const pageFields = useMemo(
     () => mappedFields.filter((f) => f.page === selectedPage),
@@ -358,7 +376,7 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
           <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between flex-wrap gap-2">
             <span className="flex items-center gap-2">
               <UserCheck className="w-4 h-4 text-emerald-600" />
-              Completed 7-page PDF downloaded. Click "Clear Temporary Data" to wipe all personal details from browser memory.
+              Completed {analysis.pageCount}-page PDF downloaded. Click "Clear Temporary Data" to wipe all personal details from browser memory.
             </span>
             <button
               type="button"
@@ -398,12 +416,12 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
               {isGenerating ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Generating 7-Page PDF...
+                  Generating {analysis.pageCount}-Page PDF...
                 </>
               ) : (
                 <>
                   <Download className="w-4 h-4" />
-                  Download Completed 7-Page PDF
+                  Download Completed {analysis.pageCount}-Page PDF
                 </>
               )}
             </button>

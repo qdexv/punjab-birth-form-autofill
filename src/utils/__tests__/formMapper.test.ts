@@ -9,6 +9,7 @@ import {
   validateMandatoryFields,
 } from '../formMapper';
 import { toPunjabi } from '../punjabiTransliterator';
+import { buildIssuancePdfFields, validateIssuanceMandatoryFields } from '../issuanceFormMapper';
 
 describe('punjabiTransliterator', () => {
   it('translates official Punjab districts and terms accurately', () => {
@@ -103,5 +104,35 @@ describe('formMapper conditional logic & mapping', () => {
     expect(formatDisplayDate('2024-03-09')).toBe('09/03/2024');
     expect(calculateAgeYears('2000-06-01', '2026-06-01')).toBe('26');
     expect(calculateAgeYears('2000-06-02', '2026-06-01')).toBe('25');
+  });
+});
+
+describe('issuanceFormMapper (3-page Issuance / NAC form)', () => {
+  it('maps Page 1 Punjabi-only applicant fields (23-26) and Page 2 bilingual fields', () => {
+    const data = createInitialFormData();
+    data.applicantName = 'Gurpreet Singh';
+    data.applicantFatherName = 'Harjinder Singh';
+    data.applicantMotherName = 'Sukhwinder Kaur';
+    data.applicantPermanentAddress = 'Gobind Nagar, Faridkot';
+    data.correspondenceSameAsPermanent = true;
+    data.childName = 'Rasha';
+    data.isBirthCertAvailable = 'No';
+    data.nacSearchYears = '3';
+    data.nacSearchFromYear = '2019';
+    data.nacSearchToYear = '2021';
+
+    const fields = buildIssuancePdfFields(data);
+    expect(fields.find((f) => f.id === 'i1_appName_pa')?.value).toContain('ਸਿੰਘ');
+    expect(fields.find((f) => f.id === 'i1_appAddr_pa')?.value).toContain('ਗੋਬਿੰਦ ਨਗਰ');
+    expect(fields.find((f) => f.id === 'i2_childName_pa')?.value).toBe('ਰਸ਼ਾ');
+    expect(fields.find((f) => f.id === 'i2_cert_no')?.checked).toBe(true);
+    expect(fields.find((f) => f.id === 'i3_yr_3')?.checked).toBe(true);
+    expect(fields.find((f) => f.id === 'i3_fromYr')?.value).toBe('2019');
+  });
+
+  it('validates mandatory fields for 3-page form without fabricating', () => {
+    const data = createInitialFormData();
+    const missing = validateIssuanceMandatoryFields(data);
+    expect(missing.length).toBeGreaterThan(10);
   });
 });

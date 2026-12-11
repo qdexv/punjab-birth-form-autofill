@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type {
   BirthFormData,
+  FormType,
   Gender,
   MaritalStatus,
   PlaceOfBirthType,
@@ -28,6 +29,7 @@ import {
 import { translateWithGemini, toPunjabi } from '../utils/punjabiTransliterator';
 
 interface StepFormWizardProps {
+  formType: FormType;
   data: BirthFormData;
   onChange: (updated: BirthFormData) => void;
   aiTranslatedFields: Record<string, string>;
@@ -43,6 +45,7 @@ const inputCls =
 const labelCls = 'block text-xs font-medium text-slate-700 mb-1';
 
 export const StepFormWizard: React.FC<StepFormWizardProps> = ({
+  formType,
   data,
   onChange,
   aiTranslatedFields,
@@ -528,14 +531,29 @@ export const StepFormWizard: React.FC<StepFormWizardProps> = ({
             </div>
           </div>
 
-          {(data.childMaritalStatus === 'Married' || data.childMaritalStatus === 'Widowed') && (
-            <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-              <label className={labelCls}>32. Beneficiary Spouse Name</label>
-              <input
-                className={inputCls}
-                value={data.childSpouseName}
-                onChange={(e) => update('childSpouseName', e.target.value)}
-              />
+          {((formType === 'issuance-nac-3p' && shouldShowSpouse(data.childMaritalStatus)) ||
+            (formType === 'delayed-birth-7p' &&
+              (data.childMaritalStatus === 'Married' || data.childMaritalStatus === 'Widowed'))) && (
+            <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className={labelCls}>32/33. Beneficiary Spouse Name</label>
+                <input
+                  className={inputCls}
+                  value={data.childSpouseName}
+                  onChange={(e) => update('childSpouseName', e.target.value)}
+                />
+              </div>
+              {formType === 'issuance-nac-3p' && (
+                <div>
+                  <label className={labelCls}>34. Spouse's Current Address *</label>
+                  <input
+                    className={inputCls}
+                    value={data.childSpouseAddress}
+                    onChange={(e) => update('childSpouseAddress', e.target.value)}
+                    placeholder="Spouse's current address"
+                  />
+                </div>
+              )}
             </div>
           )}
 
@@ -740,7 +758,7 @@ export const StepFormWizard: React.FC<StepFormWizardProps> = ({
 
           {(data.placeOfBirthType === 'Home' || data.placeOfBirthType === 'Others') && (
             <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-              <label className={labelCls}>38(g). Home / Other Place of Birth Address *</label>
+              <label className={labelCls}>38(g)/40(b). Home / Other Place of Birth Address *</label>
               <textarea
                 rows={2}
                 className={inputCls}
@@ -750,11 +768,165 @@ export const StepFormWizard: React.FC<StepFormWizardProps> = ({
               />
             </div>
           )}
+
+          {formType === 'issuance-nac-3p' && data.registrationRegion === 'Rural' && (
+            <div className="p-4 rounded-lg bg-indigo-50/50 border border-indigo-200 space-y-3">
+              <div className="text-xs font-semibold text-indigo-900">
+                43. Rural Birth Details (fill the one matching Date of Birth)
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className={labelCls}>(a) Before 31.12.2003 — Police Station</label>
+                  <input
+                    className={inputCls}
+                    value={data.ruralPoliceStation}
+                    onChange={(e) => update('ruralPoliceStation', e.target.value)}
+                    placeholder="Police Station name"
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>(b) 01.01.2004 to 30.09.2010 — Revenue Block</label>
+                  <input
+                    className={inputCls}
+                    value={data.ruralRevenueBlock}
+                    onChange={(e) => update('ruralRevenueBlock', e.target.value)}
+                    placeholder="Revenue Block name"
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>(c) After 01.10.2010 — PHC / CHC Name</label>
+                  <input
+                    className={inputCls}
+                    value={data.ruralPhcChcName}
+                    onChange={(e) => update('ruralPhcChcName', e.target.value)}
+                    placeholder="PHC or CHC name"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {formType === 'issuance-nac-3p' && data.registrationRegion === 'Urban' && (
+            <div className="p-4 rounded-lg bg-indigo-50/50 border border-indigo-200">
+              <label className={labelCls}>
+                44. Municipal Corporation / Council / Nagar Panchayat (Urban) *
+              </label>
+              <input
+                className={inputCls}
+                value={data.urbanMunicipalBody}
+                onChange={(e) => update('urbanMunicipalBody', e.target.value)}
+                placeholder="e.g. Municipal Corporation Faridkot"
+              />
+            </div>
+          )}
         </div>
       )}
 
-      {/* TAB 4: ADDITIONAL, NAC, WITNESSES & SELF-DECLARATION */}
-      {activeTab === 'additional' && (
+      {/* TAB 4: ADDITIONAL, NAC, WITNESSES & DECLARATION */}
+      {activeTab === 'additional' && formType === 'issuance-nac-3p' && (
+        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-5">
+          <h3 className="text-base font-semibold text-slate-900 border-b border-slate-100 pb-2">
+            37 & 45. Birth Certificate Availability, NAC Search & Declaration (Pages 2–3)
+          </h3>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className={labelCls}>37. Is Birth Certificate Available? *</label>
+              <select
+                className={inputCls}
+                value={data.isBirthCertAvailable}
+                onChange={(e) =>
+                  update('isBirthCertAvailable', e.target.value as BirthFormData['isBirthCertAvailable'])
+                }
+              >
+                <option value="">Select</option>
+                <option value="Yes">Yes (Issue copy of Birth Certificate)</option>
+                <option value="No">No (Search record / Issue NAC)</option>
+              </select>
+            </div>
+            <div>
+              <label className={labelCls}>Declaration Date (Page 3)</label>
+              <input
+                type="date"
+                className={inputCls}
+                value={data.declarationDate}
+                onChange={(e) => update('declarationDate', e.target.value)}
+              />
+            </div>
+          </div>
+
+          {data.isBirthCertAvailable === 'Yes' && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-lg bg-slate-50 border border-slate-200">
+              <div>
+                <label className={labelCls}>35.a Birth Registration Number *</label>
+                <input
+                  className={inputCls}
+                  value={data.prevBirthRegNo}
+                  onChange={(e) => update('prevBirthRegNo', e.target.value)}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>35.b Date of Registration *</label>
+                <input
+                  type="date"
+                  className={inputCls}
+                  value={data.prevBirthRegDate}
+                  onChange={(e) => update('prevBirthRegDate', e.target.value)}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>35.c No. of Copies Required</label>
+                <input
+                  className={inputCls}
+                  value={data.copiesRequired}
+                  onChange={(e) => update('copiesRequired', e.target.value)}
+                  placeholder="e.g. 2"
+                />
+              </div>
+            </div>
+          )}
+
+          {data.isBirthCertAvailable === 'No' && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-lg bg-amber-50/60 border border-amber-200">
+              <div>
+                <label className={labelCls}>45. Number of Years for Record Search *</label>
+                <select
+                  className={inputCls}
+                  value={data.nacSearchYears}
+                  onChange={(e) =>
+                    update('nacSearchYears', e.target.value as BirthFormData['nacSearchYears'])
+                  }
+                >
+                  <option value="">Select</option>
+                  <option value="1">1 Year</option>
+                  <option value="2">2 Years</option>
+                  <option value="3">3 Years (Required if DOB &gt; 1 year old)</option>
+                </select>
+              </div>
+              <div>
+                <label className={labelCls}>From (YYYY)</label>
+                <input
+                  className={inputCls}
+                  value={data.nacSearchFromYear}
+                  onChange={(e) => update('nacSearchFromYear', e.target.value)}
+                  placeholder="e.g. 2019"
+                />
+              </div>
+              <div>
+                <label className={labelCls}>To (YYYY)</label>
+                <input
+                  className={inputCls}
+                  value={data.nacSearchToYear}
+                  onChange={(e) => update('nacSearchToYear', e.target.value)}
+                  placeholder="e.g. 2021"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'additional' && formType === 'delayed-birth-7p' && (
         <div className="space-y-5">
           {/* Informant & Block Office */}
           <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
