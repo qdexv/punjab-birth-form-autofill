@@ -21,11 +21,12 @@ describe('punjabiTransliterator', () => {
   });
 
   it('transliterates Punjabi names and nasalized words cleanly', () => {
-    const out = toPunjabi('Gurpreet Singh');
-    expect(out).toContain('ਸਿੰਘ');
-    expect(out).toMatch(/[\u0A00-\u0A7F]/);
-    expect(toPunjabi('RASHA')).toBe('ਰਸ਼ਾ');
+    expect(toPunjabi('Gurpreet Singh')).toBe('ਗੁਰਪ੍ਰੀਤ ਸਿੰਘ');
+    expect(toPunjabi('Harjinder Singh')).toBe('ਹਰਜਿੰਦਰ ਸਿੰਘ');
+    expect(toPunjabi('Manjit Kaur')).toBe('ਮਨਜੀਤ ਕੌਰ');
+    expect(toPunjabi('RASHA')).toBe('ਰਾਸ਼ਾ');
     expect(toPunjabi('Gobind Nagar')).toBe('ਗੋਬਿੰਦ ਨਗਰ');
+    expect(toPunjabi('Main Bazar, Sidhwan')).toBe('ਮੇਨ ਬਜ਼ਾਰ, ਸਿੱਧਵਾਂ');
   });
 
   it('preserves existing Gurmukhi input untouched', () => {
@@ -124,7 +125,7 @@ describe('issuanceFormMapper (3-page Issuance / NAC form)', () => {
     const fields = buildIssuancePdfFields(data);
     expect(fields.find((f) => f.id === 'i1_appName_pa')?.value).toContain('ਸਿੰਘ');
     expect(fields.find((f) => f.id === 'i1_appAddr_pa')?.value).toContain('ਗੋਬਿੰਦ ਨਗਰ');
-    expect(fields.find((f) => f.id === 'i2_childName_pa')?.value).toBe('ਰਸ਼ਾ');
+    expect(fields.find((f) => f.id === 'i2_childName_pa')?.value).toBe('ਰਾਸ਼ਾ');
     expect(fields.find((f) => f.id === 'i2_cert_no')?.checked).toBe(true);
     expect(fields.find((f) => f.id === 'i3_yr_3')?.checked).toBe(true);
     expect(fields.find((f) => f.id === 'i3_fromYr')?.value).toBe('2019');

@@ -1,4 +1,4 @@
-// Deterministic English-to-Gurmukhi (Punjabi) transliterator + official Punjab government terms dictionary.
+// Deterministic English-to-Gurmukhi (Punjabi) transliterator + official Punjab government terms & names dictionary.
 // Works 100% locally in the browser with zero network calls or server storage.
 
 const OFFICIAL_DICTIONARY: Record<string, string> = {
@@ -27,6 +27,9 @@ const OFFICIAL_DICTIONARY: Record<string, string> = {
   sarpanch: 'ਸਰਪੰਚ',
   panch: 'ਪੰਚ',
   'municipal councilor': 'ਮਿਊਂਸਪਲ ਕੌਂਸਲਰ',
+  'municipal corporation': 'ਨਗਰ ਨਿਗਮ',
+  'municipal council': 'ਨਗਰ ਕੌਂਸਲ',
+  'nagar panchayat': 'ਨਗਰ ਪੰਚਾਇਤ',
   mla: 'ਐਮ. ਐਲ. ਏ.',
   mp: 'ਐਮ. ਪੀ.',
   'gazetted officer': 'ਗਜ਼ਟਡ ਅਫਸਰ',
@@ -34,10 +37,12 @@ const OFFICIAL_DICTIONARY: Record<string, string> = {
   // Address & institutional terms
   village: 'ਪਿੰਡ',
   vill: 'ਪਿੰਡ',
+  pind: 'ਪਿੰਡ',
   vpo: 'ਪਿੰਡ ਤੇ ਡਾਕਘਰ',
   po: 'ਡਾਕਘਰ',
   tehsil: 'ਤਹਿਸੀਲ',
   teh: 'ਤਹਿਸੀਲ',
+  'sub district': 'ਤਹਿਸੀਲ',
   district: 'ਜ਼ਿਲ੍ਹਾ',
   distt: 'ਜ਼ਿਲ੍ਹਾ',
   dist: 'ਜ਼ਿਲ੍ਹਾ',
@@ -47,9 +52,12 @@ const OFFICIAL_DICTIONARY: Record<string, string> = {
   ward: 'ਵਾਰਡ',
   mohalla: 'ਮੁਹੱਲਾ',
   street: 'ਗਲੀ',
+  gali: 'ਗਲੀ',
   road: 'ਰੋਡ',
+  marg: 'ਮਾਰਗ',
   bazar: 'ਬਜ਼ਾਰ',
   bazaar: 'ਬਜ਼ਾਰ',
+  chowk: 'ਚੌਕ',
   wala: 'ਵਾਲਾ',
   wali: 'ਵਾਲੀ',
   nagar: 'ਨਗਰ',
@@ -60,9 +68,11 @@ const OFFICIAL_DICTIONARY: Record<string, string> = {
   house: 'ਮਕਾਨ',
   'h.no': 'ਮਕਾਨ ਨੰ.',
   'house no': 'ਮਕਾਨ ਨੰ.',
+  main: 'ਮੇਨ',
   near: 'ਨੇੜੇ',
   opposite: 'ਸਾਹਮਣੇ',
   opp: 'ਸਾਹਮਣੇ',
+  behind: 'ਪਿੱਛੇ',
   pin: 'ਪਿੰਨ',
   hospital: 'ਹਸਪਤਾਲ',
   'civil hospital': 'ਸਿਵਲ ਹਸਪਤਾਲ',
@@ -70,11 +80,33 @@ const OFFICIAL_DICTIONARY: Record<string, string> = {
   'government hospital': 'ਸਰਕਾਰੀ ਹਸਪਤਾਲ',
   'nursing home': 'ਨਰਸਿੰਗ ਹੋਮ',
   'medical college': 'ਮੈਡੀਕਲ ਕਾਲਜ',
+  'health centre': 'ਸਿਹਤ ਕੇਂਦਰ',
+  'primary health centre': 'ਪ੍ਰਾਇਮਰੀ ਸਿਹਤ ਕੇਂਦਰ',
+  'community health centre': 'ਕਮਿਊਨਿਟੀ ਸਿਹਤ ਕੇਂਦਰ',
   home: 'ਘਰ',
   block: 'ਬਲਾਕ',
   office: 'ਦਫ਼ਤਰ',
+  gobind: 'ਗੋਬਿੰਦ',
+  guru: 'ਗੁਰੂ',
+  nanak: 'ਨਾਨਕ',
+  dashmesh: 'ਦਸ਼ਮੇਸ਼',
+  model: 'ਮਾਡਲ',
+  town: 'ਟਾਊਨ',
+  city: 'ਸਿਟੀ',
+  urban: 'ਸ਼ਹਿਰੀ',
+  rural: 'ਪੇਂਡੂ',
+  estate: 'ਅਸਟੇਟ',
+  vihar: 'ਵਿਹਾਰ',
+  park: 'ਪਾਰਕ',
+  garden: 'ਗਾਰਡਨ',
+  new: 'ਨਿਊ',
+  old: 'ਪੁਰਾਣਾ',
+  east: 'ਪੂਰਬ',
+  west: 'ਪੱਛਮ',
+  north: 'ਉੱਤਰ',
+  south: 'ਦੱਖਣ',
 
-  // Punjab Districts & Major Cities
+  // Punjab Districts, Tehsils & Major Towns
   amritsar: 'ਅੰਮ੍ਰਿਤਸਰ',
   barnala: 'ਬਰਨਾਲਾ',
   bathinda: 'ਬਠਿੰਡਾ',
@@ -109,14 +141,13 @@ const OFFICIAL_DICTIONARY: Record<string, string> = {
   batala: 'ਬਟਾਲਾ',
   abohar: 'ਅਬੋਹਰ',
   rajpura: 'ਰਾਜਪੁਰਾ',
-  jagapuri: 'ਜਗਰਾਉਂ',
   jagraon: 'ਜਗਰਾਉਂ',
   samrala: 'ਸਮਰਾਲਾ',
   payal: 'ਪਾਇਲ',
   nakodar: 'ਨਕੋਦਰ',
   phillaur: 'ਫਿਲੌਰ',
   dasuya: 'ਦਸੂਹਾ',
-  garshankar: 'ਗੜ੍ਹਸ਼ੰਕਰ',
+  garhshankar: 'ਗੜ੍ਹਸ਼ੰਕਰ',
   sunam: 'ਸੁਨਾਮ',
   dhuri: 'ਧੂਰੀ',
   nabha: 'ਨਾਭਾ',
@@ -130,8 +161,34 @@ const OFFICIAL_DICTIONARY: Record<string, string> = {
   kharar: 'ਖਰੜ',
   dera: 'ਡੇਰਾ',
   bassi: 'ਬੱਸੀ',
+  sidhwan: 'ਸਿੱਧਵਾਂ',
+  malout: 'ਮਲੋਟ',
+  gidderbaha: 'ਗਿੱਦੜਬਾਹਾ',
+  budhlada: 'ਬੁਢਲਾਡਾ',
+  sirhind: 'ਸਰਹਿੰਦ',
+  morinda: 'ਮੋਰਿੰਡਾ',
+  kurali: 'ਕੁਰਾਲੀ',
+  zirakpur: 'ਜ਼ੀਰਕਪੁਰ',
+  banur: 'ਬਨੂੜ',
+  patti: 'ਪੱਟੀ',
+  ajnala: 'ਅਜਨਾਲਾ',
+  baba: 'ਬਾਬਾ',
+  bakala: 'ਬਕਾਲਾ',
+  mukerian: 'ਮੁਕੇਰੀਆਂ',
+  tanda: 'ਟਾਂਡਾ',
+  sultanpur: 'ਸੁਲਤਾਨਪੁਰ',
+  lodhi: 'ਲੋਧੀ',
+  baghapurana: 'ਬਾਘਾਪੁਰਾਣਾ',
+  nihal: 'ਨਿਹਾਲ',
+  jalalabad: 'ਜਲਾਲਾਬਾਦ',
+  dina: 'ਦੀਨਾ',
+  dinanagar: 'ਦੀਨਾਨਗਰ',
+  qadian: 'ਕਾਦੀਆਂ',
+  nangal: 'ਨੰਗਲ',
+  chamkaur: 'ਚਮਕੌਰ',
+  sahib: 'ਸਾਹਿਬ',
 
-  // Common Punjabi Names & Surnames
+  // Common Surnames & Titles
   singh: 'ਸਿੰਘ',
   kaur: 'ਕੌਰ',
   kumar: 'ਕੁਮਾਰ',
@@ -143,6 +200,12 @@ const OFFICIAL_DICTIONARY: Record<string, string> = {
   bansal: 'ਬੰਸਲ',
   garg: 'ਗਰਗ',
   mittal: 'ਮਿੱਤਲ',
+  aggarwal: 'ਅਗਰਵਾਲ',
+  agarwal: 'ਅਗਰਵਾਲ',
+  goel: 'ਗੋਇਲ',
+  goyal: 'ਗੋਇਲ',
+  singla: 'ਸਿੰਗਲਾ',
+  jindal: 'ਜਿੰਦਲ',
   gill: 'ਗਿੱਲ',
   sandhu: 'ਸੰਧੂ',
   sidhu: 'ਸਿੱਧੂ',
@@ -166,18 +229,171 @@ const OFFICIAL_DICTIONARY: Record<string, string> = {
   joshi: 'ਜੋਸ਼ੀ',
   kapoor: 'ਕਪੂਰ',
   malhotra: 'ਮਲਹੋਤਰਾ',
-  khanna_name: 'ਖੰਨਾ',
   arora: 'ਅਰੋੜਾ',
   bhatia: 'ਭਾਟੀਆ',
   chopra: 'ਚੋਪੜਾ',
   sood: 'ਸੂਦ',
   thakur: 'ਠਾਕੁਰ',
+  bhatti: 'ਭੱਟੀ',
+  sekhon: 'ਸੇਖੋਂ',
+  hundal: 'ਹੁੰਦਲ',
+  pannu: 'ਪੰਨੂ',
+  badal: 'ਬਾਦਲ',
+  shergill: 'ਸ਼ੇਰਗਿੱਲ',
+  tiwana: 'ਟਿਵਾਣਾ',
+  bains: 'ਬੈਂਸ',
+  atwal: 'ਅਟਵਾਲ',
+  deol: 'ਦਿਓਲ',
+  dosanjh: 'ਦੋਸਾਂਝ',
+  kaler: 'ਕਲੇਰ',
+  mangal: 'ਮੰਗਲ',
+  sodhi: 'ਸੋਢੀ',
+  bedi: 'ਬੇਦੀ',
+  kohli: 'ਕੋਹਲੀ',
+  sethi: 'ਸੇਠੀ',
+  tandon: 'ਟੰਡਨ',
+  khanna_name: 'ਖੰਨਾ',
   shri: 'ਸ਼੍ਰੀ',
   smt: 'ਸ਼੍ਰੀਮਤੀ',
   sardar: 'ਸਰਦਾਰ',
 
+  // Common First Names
+  gurpreet: 'ਗੁਰਪ੍ਰੀਤ',
+  harpreet: 'ਹਰਪ੍ਰੀਤ',
+  manpreet: 'ਮਨਪ੍ਰੀਤ',
+  jaspreet: 'ਜਸਪ੍ਰੀਤ',
+  navpreet: 'ਨਵਪ੍ਰੀਤ',
+  sukhpreet: 'ਸੁਖਪ੍ਰੀਤ',
+  lovepreet: 'ਲਵਪ੍ਰੀਤ',
+  jashanpreet: 'ਜਸ਼ਨਪ੍ਰੀਤ',
+  harjinder: 'ਹਰਜਿੰਦਰ',
+  sukhwinder: 'ਸੁਖਵਿੰਦਰ',
+  balwinder: 'ਬਲਵਿੰਦਰ',
+  kulwinder: 'ਕੁਲਵਿੰਦਰ',
+  rajinder: 'ਰਾਜਿੰਦਰ',
+  surinder: 'ਸੁਰਿੰਦਰ',
+  mohinder: 'ਮੋਹਿੰਦਰ',
+  joginder: 'ਜੋਗਿੰਦਰ',
+  ravinder: 'ਰਵਿੰਦਰ',
+  davinder: 'ਦਵਿੰਦਰ',
+  parminder: 'ਪਰਮਿੰਦਰ',
+  manjinder: 'ਮਨਜਿੰਦਰ',
+  satinder: 'ਸਤਿੰਦਰ',
+  narinder: 'ਨਰਿੰਦਰ',
+  varinder: 'ਵਰਿੰਦਰ',
+  jatinder: 'ਜਤਿੰਦਰ',
+  gurdeep: 'ਗੁਰਦੀਪ',
+  hardeep: 'ਹਰਦੀਪ',
+  sandeep: 'ਸੰਦੀਪ',
+  kuldeep: 'ਕੁਲਦੀਪ',
+  mandeep: 'ਮਨਦੀਪ',
+  navdeep: 'ਨਵਦੀਪ',
+  jagdeep: 'ਜਗਦੀਪ',
+  amandeep: 'ਅਮਨਦੀਪ',
+  sukhdeep: 'ਸੁਖਦੀਪ',
+  pradeep: 'ਪ੍ਰਦੀਪ',
+  deepak: 'ਦੀਪਕ',
+  manjit: 'ਮਨਜੀਤ',
+  harjit: 'ਹਰਜੀਤ',
+  daljit: 'ਦਲਜੀਤ',
+  kuljit: 'ਕੁਲਜੀਤ',
+  baljit: 'ਬਲਜੀਤ',
+  surjit: 'ਸੁਰਜੀਤ',
+  amarjit: 'ਅਮਰਜੀਤ',
+  paramjit: 'ਪਰਮਜੀਤ',
+  ranjit: 'ਰਣਜੀਤ',
+  sarbjit: 'ਸਰਬਜੀਤ',
+  charanjit: 'ਚਰਨਜੀਤ',
+  karamjit: 'ਕਰਮਜੀਤ',
+  inderjit: 'ਇੰਦਰਜੀਤ',
+  simran: 'ਸਿਮਰਨ',
+  gursimran: 'ਗੁਰਸਿਮਰਨ',
+  navjot: 'ਨਵਜੋਤ',
+  harjot: 'ਹਰਜੋਤ',
+  prabhjot: 'ਪ੍ਰਭਜੋਤ',
+  aman: 'ਅਮਨ',
+  gagan: 'ਗਗਨ',
+  karan: 'ਕਰਨ',
+  arjun: 'ਅਰਜੁਨ',
+  jaskaran: 'ਜਸਕਰਨ',
+  harman: 'ਹਰਮਨ',
+  satnam: 'ਸਤਨਾਮ',
+  gurnam: 'ਗੁਰਨਾਮ',
+  avtar: 'ਅਵਤਾਰ',
+  jagtar: 'ਜਗਤਾਰ',
+  kartar: 'ਕਰਤਾਰ',
+  balkar: 'ਬਲਕਾਰ',
+  darshan: 'ਦਰਸ਼ਨ',
+  tarsem: 'ਤਰਸੇਮ',
+  resham: 'ਰੇਸ਼ਮ',
+  nirmal: 'ਨਿਰਮਲ',
+  kamal: 'ਕਮਲ',
+  rahul: 'ਰਾਹੁਲ',
+  rohit: 'ਰੋਹਿਤ',
+  mohit: 'ਮੋਹਿਤ',
+  sumit: 'ਸੁਮਿਤ',
+  amit: 'ਅਮਿਤ',
+  ankit: 'ਅੰਕਿਤ',
+  vikas: 'ਵਿਕਾਸ',
+  vishal: 'ਵਿਸ਼ਾਲ',
+  sachin: 'ਸਚਿਨ',
+  kapil: 'ਕਪਿਲ',
+  vinod: 'ਵਿਨੋਦ',
+  rajesh: 'ਰਾਜੇਸ਼',
+  ramesh: 'ਰਮੇਸ਼',
+  suresh: 'ਸੁਰੇਸ਼',
+  mahesh: 'ਮਹੇਸ਼',
+  naresh: 'ਨਰੇਸ਼',
+  dinesh: 'ਦਿਨੇਸ਼',
+  ashok: 'ਅਸ਼ੋਕ',
+  vijay: 'ਵਿਜੇ',
+  ajay: 'ਅਜੇ',
+  sanjay: 'ਸੰਜੇ',
+  sunil: 'ਸੁਨੀਲ',
+  anil: 'ਅਨਿਲ',
+  manoj: 'ਮਨੋਜ',
+  rakesh: 'ਰਾਕੇਸ਼',
+  mukesh: 'ਮੁਕੇਸ਼',
+  sunita: 'ਸੁਨੀਤਾ',
+  anita: 'ਅਨੀਤਾ',
+  babita: 'ਬਬੀਤਾ',
+  savita: 'ਸਵਿਤਾ',
+  kavita: 'ਕਵਿਤਾ',
+  mamta: 'ਮਮਤਾ',
+  seema: 'ਸੀਮਾ',
+  reema: 'ਰੀਮਾ',
+  meena: 'ਮੀਨਾ',
+  geeta: 'ਗੀਤਾ',
+  sita: 'ਸੀਤਾ',
+  pooja: 'ਪੂਜਾ',
+  neha: 'ਨੇਹਾ',
+  priya: 'ਪ੍ਰਿਯਾ',
+  anjali: 'ਅੰਜਲੀ',
+  kiran: 'ਕਿਰਨ',
+  jyoti: 'ਜੋਤੀ',
+  aarti: 'ਆਰਤੀ',
+  bharti: 'ਭਾਰਤੀ',
+  shanti: 'ਸ਼ਾਂਤੀ',
+  kanta: 'ਕਾਂਤਾ',
+  lata: 'ਲਤਾ',
+  usha: 'ਊਸ਼ਾ',
+  asha: 'ਆਸ਼ਾ',
+  ritu: 'ਰੀਤੂ',
+  neetu: 'ਨੀਤੂ',
+  rasha: 'ਰਾਸ਼ਾ',
+  rani: 'ਰਾਣੀ',
+  baldev: 'ਬਲਦੇਵ',
+  jasbir: 'ਜਸਬੀਰ',
+  balbir: 'ਬਲਬੀਰ',
+  kulbir: 'ਕੁਲਬੀਰ',
+  sukhbir: 'ਸੁਖਬੀਰ',
+  gurbir: 'ਗੁਰਬੀਰ',
+  ranbir: 'ਰਣਬੀਰ',
+  harbans: 'ਹਰਬੰਸ',
+
   // Common reasons / purposes
   unawareness: 'ਅਣਜਾਣਪੁਣੇ ਕਾਰਨ',
+  'unawareness of registration process': 'ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਪ੍ਰਕਿਰਿਆ ਦੀ ਜਾਣਕਾਰੀ ਨਾ ਹੋਣ ਕਾਰਨ',
   'domestic reasons': 'ਘਰੇਲੂ ਕਾਰਨਾਂ ਕਰਕੇ',
   'family reasons': 'ਪਰਿਵਾਰਕ ਕਾਰਨਾਂ ਕਰਕੇ',
   passport: 'ਪਾਸਪੋਰਟ',
@@ -187,6 +403,66 @@ const OFFICIAL_DICTIONARY: Record<string, string> = {
   job: 'ਨੌਕਰੀ',
   aadhar: 'ਆਧਾਰ ਕਾਰਡ',
 };
+
+const COMPOUND_PREFIXES: Array<[string, string]> = [
+  ['gur', 'ਗੁਰ'],
+  ['har', 'ਹਰ'],
+  ['man', 'ਮਨ'],
+  ['sukh', 'ਸੁਖ'],
+  ['jas', 'ਜਸ'],
+  ['bal', 'ਬਲ'],
+  ['kul', 'ਕੁਲ'],
+  ['nav', 'ਨਵ'],
+  ['raj', 'ਰਾਜ'],
+  ['sat', 'ਸਤ'],
+  ['param', 'ਪਰਮ'],
+  ['amar', 'ਅਮਰ'],
+  ['prabh', 'ਪ੍ਰਭ'],
+  ['amrit', 'ਅੰਮ੍ਰਿਤ'],
+  ['inder', 'ਇੰਦਰ'],
+  ['karam', 'ਕਰਮ'],
+  ['charan', 'ਚਰਨ'],
+  ['jag', 'ਜਗ'],
+  ['love', 'ਲਵ'],
+  ['ram', 'ਰਾਮ'],
+  ['shiv', 'ਸ਼ਿਵ'],
+  ['dev', 'ਦੇਵ'],
+];
+
+const COMPOUND_SUFFIXES: Array<[string, string]> = [
+  ['preet', 'ਪ੍ਰੀਤ'],
+  ['deep', 'ਦੀਪ'],
+  ['inder', 'ਿੰਦਰ'],
+  ['winder', 'ਵਿੰਦਰ'],
+  ['jinder', 'ਜਿੰਦਰ'],
+  ['jeet', 'ਜੀਤ'],
+  ['jit', 'ਜੀਤ'],
+  ['bir', 'ਬੀਰ'],
+  ['veer', 'ਵੀਰ'],
+  ['meet', 'ਮੀਤ'],
+  ['jot', 'ਜੋਤ'],
+  ['pal', 'ਪਾਲ'],
+  ['karan', 'ਕਰਨ'],
+  ['simran', 'ਸਿਮਰਨ'],
+  ['nam', 'ਨਾਮ'],
+  ['tar', 'ਤਾਰ'],
+  ['raj', 'ਰਾਜ'],
+  ['ram', 'ਰਾਮ'],
+  ['lal', 'ਲਾਲ'],
+  ['chand', 'ਚੰਦ'],
+  ['nath', 'ਨਾਥ'],
+  ['das', 'ਦਾਸ'],
+  ['parkash', 'ਪ੍ਰਕਾਸ਼'],
+  ['prakash', 'ਪ੍ਰਕਾਸ਼'],
+  ['nagar', 'ਨਗਰ'],
+  ['pur', 'ਪੁਰ'],
+  ['pura', 'ਪੁਰਾ'],
+  ['garh', 'ਗੜ੍ਹ'],
+  ['kot', 'ਕੋਟ'],
+  ['abad', 'ਆਬਾਦ'],
+  ['wala', 'ਵਾਲਾ'],
+  ['wali', 'ਵਾਲੀ'],
+];
 
 const CONSONANT_CLUSTERS: Array<[string, string]> = [
   ['ksh', 'ਕਸ਼'],
@@ -262,6 +538,23 @@ const VOWEL_MATRA: Array<[string, string]> = [
   ['u', 'ੁ'],
 ];
 
+function tryCompoundSplit(lower: string): string | null {
+  for (const [pref, prefGur] of COMPOUND_PREFIXES) {
+    if (lower.startsWith(pref) && lower.length > pref.length + 1) {
+      const rest = lower.slice(pref.length);
+      for (const [suf, sufGur] of COMPOUND_SUFFIXES) {
+        if (rest === suf) {
+          return `${prefGur}${sufGur}`;
+        }
+      }
+      if (OFFICIAL_DICTIONARY[rest]) {
+        return `${prefGur}${OFFICIAL_DICTIONARY[rest]}`;
+      }
+    }
+  }
+  return null;
+}
+
 function transliterateWord(word: string): string {
   const lower = word.toLowerCase();
   if (!lower) return '';
@@ -273,11 +566,17 @@ function transliterateWord(word: string): string {
     return word;
   }
 
+  const compound = tryCompoundSplit(lower);
+  if (compound) {
+    return compound;
+  }
+
   // Normalize common Punjabi English-spelling endings:
-  // "-inder" -> "ਿੰਦਰ" (Harjinder -> ਹਰਜਿੰਦਰ), "-jit" -> "jeet" (Manjit -> ਮਨਜੀਤ)
   let normalized = lower
     .replace(/inder\b/g, 'indar')
-    .replace(/jit\b/g, 'jeet');
+    .replace(/jit\b/g, 'jeet')
+    .replace(/deep\b/g, 'deep')
+    .replace(/y\b/g, 'ee');
 
   let i = 0;
   let out = '';
@@ -322,7 +621,20 @@ function transliterateWord(word: string): string {
     }
     if (matchedVowel) continue;
 
-    // Check consonants
+    // Check consonants (skip duplicate geminate consonants like 'll', 'tt', 'nn' -> addak + consonant)
+    if (
+      rest.length >= 2 &&
+      rest[0] === rest[1] &&
+      'bcdfgjklmnpqrstvwxyz'.includes(rest[0]) &&
+      !['sh', 'ch', 'kh', 'gh', 'th', 'dh', 'ph', 'bh', 'jh'].includes(rest.slice(0, 2))
+    ) {
+      out += 'ੱ';
+      i += 1;
+      prevWasConsonant = false;
+      canNasalize = false;
+      continue;
+    }
+
     let matchedConsonant = false;
     for (const [lat, gur] of CONSONANT_CLUSTERS) {
       if (rest.startsWith(lat)) {
@@ -348,7 +660,7 @@ function transliterateWord(word: string): string {
 
 /**
  * Transliterates an English phrase (name, address, place) into Gurmukhi Punjabi.
- * Checks multi-word dictionary entries first, then word-by-word transliteration.
+ * Checks multi-word dictionary entries first, then compound roots & word-by-word transliteration.
  */
 export function toPunjabi(input: string): string {
   const trimmed = input.trim();
