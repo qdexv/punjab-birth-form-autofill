@@ -17,6 +17,7 @@ import type {
 } from '../types/form';
 import { buildMappedPdfFields, validateMandatoryFields } from '../utils/formMapper';
 import { generateFilledPdf } from '../utils/pdfFiller';
+import { toPunjabi } from '../utils/punjabiTransliterator';
 
 interface StepReviewAndDownloadProps {
   originalPdfBytes: ArrayBuffer;
@@ -53,14 +54,34 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [downloadedOnce, setDownloadedOnce] = useState(false);
 
-  // Merge user-edited English overrides too
+  // Merge user-edited English overrides and re-sync paired Punjabi fields
   const [englishOverrides, setEnglishOverrides] = useState<Record<string, string>>({});
+
+  const EN_TO_PA_PAIR: Record<string, string> = {
+    p1_childName_en: 'p1_childName_pa',
+    p2_parentsAddrBirth_en: 'p2_parentsAddrBirth_pa',
+    p2_parentsAddrPerm_en: 'p2_parentsAddrPerm_pa',
+    p2_instAddr_en: 'p2_instAddr_pa',
+    p3_homeAddr_en: 'p3_homeAddr_pa',
+    p3_infName_en: 'p3_infName_pa',
+    p3_infAddr_en: 'p3_infAddr_pa',
+  };
 
   const mappedFields: MappedPdfField[] = useMemo(() => {
     const base = buildMappedPdfFields(formData, punjabiOverrides, aiTranslatedFields);
     return base.map((f) => {
       if (f.kind === 'text' && englishOverrides[f.id] !== undefined) {
         return { ...f, value: englishOverrides[f.id], source: 'user-edited' };
+      }
+      if (f.kind === 'punjabi' && punjabiOverrides[f.id] === undefined) {
+        const pairedEnId = Object.keys(EN_TO_PA_PAIR).find((k) => EN_TO_PA_PAIR[k] === f.id);
+        if (pairedEnId && englishOverrides[pairedEnId] !== undefined) {
+          return {
+            ...f,
+            value: toPunjabi(englishOverrides[pairedEnId]),
+            source: 'ai-transliterated',
+          };
+        }
       }
       return f;
     });
@@ -206,25 +227,41 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
                       <span>{field.checked ? 'Checked' : 'Unchecked'}</span>
                     </div>
                   ) : (
-                    <input
-                      type="text"
-                      value={field.value}
-                      onChange={(e) => {
-                        if (field.kind === 'punjabi') {
-                          onOverrideField(field.id, e.target.value);
-                        } else {
-                          setEnglishOverrides((prev) => ({ ...prev, [field.id]: e.target.value }));
-                        }
-                      }}
-                      placeholder={field.mandatory ? 'Missing — enter value' : 'Empty'}
-                      className={`w-full rounded border px-2.5 py-1.5 text-xs bg-white text-slate-900 ${
-                        field.kind === 'punjabi' ? 'font-punjabi' : ''
-                      } ${
-                        field.mandatory && !field.value.trim()
-                          ? 'border-amber-400 bg-amber-50/40'
-                          : 'border-slate-300'
-                      }`}
-                    />
+                    <div className="space-y-1">
+                      <input
+                        type="text"
+                        value={field.value}
+                        onChange={(e) => {
+                          if (field.kind === 'punjabi') {
+                            onOverrideField(field.id, e.target.value);
+                          } else {
+                            setEnglishOverrides((prev) => ({ ...prev, [field.id]: e.target.value }));
+                          }
+                        }}
+                        placeholder={field.mandatory ? 'Missing — enter value' : 'Empty'}
+                        className={`w-full rounded border px-2.5 py-1.5 text-xs bg-white text-slate-900 ${
+                          field.kind === 'punjabi' ? 'font-punjabi' : ''
+                        } ${
+                          field.mandatory && !field.value.trim()
+                            ? 'border-amber-400 bg-amber-50/40'
+                            : 'border-slate-300'
+                        }`}
+                      />
+                      {field.kind === 'punjabi' && /[A-Za-z]/.test(field.value) && (
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <span className="text-amber-700">
+                            English text detected in Punjabi field
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onOverrideField(field.id, toPunjabi(field.value))}
+                            className="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-medium cursor-pointer"
+                          >
+                            Convert to ਪੰਜਾਬੀ
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
               );

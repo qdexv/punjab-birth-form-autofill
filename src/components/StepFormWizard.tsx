@@ -25,7 +25,7 @@ import {
   isRegistrationAfterOneYear,
   shouldShowSpouse,
 } from '../utils/formMapper';
-import { translateWithGemini } from '../utils/punjabiTransliterator';
+import { translateWithGemini, toPunjabi } from '../utils/punjabiTransliterator';
 
 interface StepFormWizardProps {
   data: BirthFormData;
@@ -450,6 +450,11 @@ export const StepFormWizard: React.FC<StepFormWizardProps> = ({
                 onChange={(e) => update('childName', e.target.value)}
                 placeholder="e.g. Manpreet Kaur"
               />
+              {data.childName.trim() && (
+                <p className="text-[11px] text-indigo-700 mt-1 font-punjabi">
+                  ਪੰਜਾਬੀ: {toPunjabi(data.childName)}
+                </p>
+              )}
             </div>
             <div>
               <label className={labelCls}>24. Child's Mother's Name *</label>

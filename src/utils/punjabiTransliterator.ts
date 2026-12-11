@@ -272,17 +272,19 @@ function transliterateWord(word: string): string {
   let i = 0;
   let out = '';
   let prevWasConsonant = false;
+  let canNasalize = false;
 
   while (i < lower.length) {
     const rest = lower.slice(i);
 
-    // Handle 'n' + consonant nasalization (tippi/bindi)
-    if (prevWasConsonant && rest.startsWith('n') && rest.length > 1) {
+    // Handle 'n' + consonant nasalization (tippi/bindi) after a consonant or vowel
+    if (canNasalize && rest.startsWith('n') && rest.length > 1) {
       const nextChar = rest[1];
       if (!'aeiou'.includes(nextChar)) {
         out += 'ੰ';
         i += 1;
         prevWasConsonant = false;
+        canNasalize = false;
         continue;
       }
     }
@@ -296,12 +298,14 @@ function transliterateWord(word: string): string {
         if (prevWasConsonant && lat === 'a' && i + 1 < lower.length) {
           i += 1;
           prevWasConsonant = false;
+          canNasalize = true;
           matchedVowel = true;
           break;
         }
         out += gur;
         i += lat.length;
         prevWasConsonant = false;
+        canNasalize = true;
         matchedVowel = true;
         break;
       }
@@ -315,6 +319,7 @@ function transliterateWord(word: string): string {
         out += gur;
         i += lat.length;
         prevWasConsonant = true;
+        canNasalize = true;
         matchedConsonant = true;
         break;
       }
@@ -325,6 +330,7 @@ function transliterateWord(word: string): string {
     out += word[i];
     i += 1;
     prevWasConsonant = false;
+    canNasalize = false;
   }
 
   return out;

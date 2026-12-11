@@ -19,10 +19,12 @@ describe('punjabiTransliterator', () => {
     );
   });
 
-  it('transliterates Punjabi names cleanly', () => {
+  it('transliterates Punjabi names and nasalized words cleanly', () => {
     const out = toPunjabi('Gurpreet Singh');
     expect(out).toContain('ਸਿੰਘ');
     expect(out).toMatch(/[\u0A00-\u0A7F]/);
+    expect(toPunjabi('RASHA')).toBe('ਰਸ਼ਾ');
+    expect(toPunjabi('Gobind Nagar')).toBe('ਗੋਬਿੰਦ ਨਗਰ');
   });
 
   it('preserves existing Gurmukhi input untouched', () => {
