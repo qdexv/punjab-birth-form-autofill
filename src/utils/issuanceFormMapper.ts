@@ -245,13 +245,14 @@ export function buildIssuancePdfFields(
   addText('i2_parentsPerm_en', 2, '36. Parents Permanent Address (English)', 'Beneficiary Details', parentsPermVal, { x: 0.425, y: 0.534, width: 0.26, height: 0.044 }, { source: parentsPermSrc, maxLines: 3, fontSize: 8, mandatory: true });
   addPunjabi('i2_parentsPerm_pa', 2, '36. Parents Permanent Address (Punjabi)', 'Beneficiary Details', parentsPermVal, { x: 0.708, y: 0.534, width: 0.23, height: 0.044 }, { maxLines: 3, fontSize: 8.5, mandatory: true });
 
-  addCheck('i2_cert_yes', 2, '37. Certificate Available: Yes', 'Birth Certificate / NAC', data.isBirthCertAvailable === 'Yes', 0.292, 0.588);
+  const certYes = data.isBirthCertAvailable === 'Yes' || (data.isBirthCertAvailable === '' && data.prevBirthRegNo.trim().length > 0);
+  addCheck('i2_cert_yes', 2, '37. Certificate Available: Yes', 'Birth Certificate / NAC', certYes, 0.292, 0.588);
   addCheck('i2_cert_no', 2, '37. Certificate Available: No', 'Birth Certificate / NAC', data.isBirthCertAvailable === 'No', 0.892, 0.588);
 
-  if (data.isBirthCertAvailable === 'Yes') {
-    addText('i2_regNo', 2, '35.a Birth Registration Number', 'Birth Certificate / NAC', data.prevBirthRegNo, { x: 0.585, y: 0.614, width: 0.28, height: 0.015 });
-    addText('i2_regDate', 2, '35.b Date of Registration', 'Birth Certificate / NAC', formatDisplayDate(data.prevBirthRegDate), { x: 0.555, y: 0.632, width: 0.28, height: 0.015 });
-    addText('i2_copies', 2, '35.c No. of Copies Required', 'Birth Certificate / NAC', data.copiesRequired, { x: 0.475, y: 0.648, width: 0.14, height: 0.015 });
+  if (certYes || data.prevBirthRegNo.trim() || data.prevBirthRegDate.trim() || data.copiesRequired.trim()) {
+    addText('i2_regNo', 2, '35.a Birth Registration Number', 'Birth Certificate / NAC', data.prevBirthRegNo, { x: 0.535, y: 0.614, width: 0.36, height: 0.015 });
+    addText('i2_regDate', 2, '35.b Date of Registration', 'Birth Certificate / NAC', formatDisplayDate(data.prevBirthRegDate), { x: 0.455, y: 0.632, width: 0.36, height: 0.015 });
+    addText('i2_copies', 2, '35.c No. of Copies Required', 'Birth Certificate / NAC', data.copiesRequired, { x: 0.335, y: 0.648, width: 0.20, height: 0.015 });
   }
 
   addCheck('i2_pob_govt', 2, '38. Place: Govt. Health Institution', 'Place of Birth Details', data.placeOfBirthType === 'Govt. hospital', 0.278, 0.694);

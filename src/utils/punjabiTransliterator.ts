@@ -198,12 +198,12 @@ const CONSONANT_CLUSTERS: Array<[string, string]> = [
   ['sh', 'ਸ਼'],
   ['ng', 'ੰਗ'],
   ['ny', 'ਞ'],
-  ['tr', 'ਤਰ'],
-  ['pr', 'ਪਰ'],
-  ['kr', 'ਕਰ'],
-  ['gr', 'ਗਰ'],
-  ['dr', 'ਦਰ'],
-  ['br', 'ਬਰ'],
+  ['tr', 'ਤ੍ਰ'],
+  ['pr', 'ਪ੍ਰ'],
+  ['kr', 'ਕ੍ਰ'],
+  ['gr', 'ਗ੍ਰ'],
+  ['dr', 'ਦ੍ਰ'],
+  ['br', 'ਬ੍ਰ'],
   ['k', 'ਕ'],
   ['g', 'ਗ'],
   ['c', 'ਕ'],
@@ -269,13 +269,16 @@ function transliterateWord(word: string): string {
     return word;
   }
 
+  // Normalize common Punjabi English-spelling endings like "-inder" -> "ਿੰਦਰ"
+  let normalized = lower.replace(/inder\b/g, 'indr');
+
   let i = 0;
   let out = '';
   let prevWasConsonant = false;
   let canNasalize = false;
 
-  while (i < lower.length) {
-    const rest = lower.slice(i);
+  while (i < normalized.length) {
+    const rest = normalized.slice(i);
 
     // Handle 'n' + consonant nasalization (tippi/bindi) after a consonant or vowel
     if (canNasalize && rest.startsWith('n') && rest.length > 1) {
@@ -295,7 +298,7 @@ function transliterateWord(word: string): string {
     for (const [lat, gur] of vowelList) {
       if (rest.startsWith(lat)) {
         // Short 'a' inside a word after consonant is inherent schwa (unless at end of word)
-        if (prevWasConsonant && lat === 'a' && i + 1 < lower.length) {
+        if (prevWasConsonant && lat === 'a' && i + 1 < normalized.length) {
           i += 1;
           prevWasConsonant = false;
           canNasalize = true;

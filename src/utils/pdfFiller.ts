@@ -16,7 +16,10 @@ async function ensureFontsLoaded(): Promise<ArrayBuffer> {
 
   // Ensure browser document.fonts has Noto Sans Gurmukhi ready for canvas shaping
   if (!fontLoadPromise && typeof document !== 'undefined' && 'fonts' in document) {
-    fontLoadPromise = document.fonts.load('14px "Noto Sans Gurmukhi"').then(() => undefined);
+    fontLoadPromise = Promise.all([
+      document.fonts.load('400 14px "Noto Sans Gurmukhi"'),
+      document.fonts.ready,
+    ]).then(() => undefined);
   }
   if (fontLoadPromise) {
     await fontLoadPromise;
@@ -122,10 +125,10 @@ async function drawPunjabiField(
   let lines: string[] = [];
 
   while (fontSize >= minFontSize) {
-    ctx.font = `500 ${fontSize * scale}px "Noto Sans Gurmukhi", "Noto Sans", sans-serif`;
+    ctx.font = `400 ${fontSize * scale}px "Noto Sans Gurmukhi", "Noto Sans", sans-serif`;
     lines = wrapTextLines(text, (boxW - 4) * scale, (s) => ctx.measureText(s).width);
     const lineHeight = fontSize * 1.25;
-    if (lines.length <= maxLines && lines.length * lineHeight <= boxH + 3) {
+    if (lines.length <= maxLines && lines.length * lineHeight <= boxH + 4) {
       break;
     }
     fontSize -= 0.5;
@@ -136,13 +139,14 @@ async function drawPunjabiField(
   }
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.font = `500 ${fontSize * scale}px "Noto Sans Gurmukhi", "Noto Sans", sans-serif`;
+  ctx.font = `400 ${fontSize * scale}px "Noto Sans Gurmukhi", "Noto Sans", sans-serif`;
   ctx.fillStyle = '#0d1529';
-  ctx.textBaseline = 'top';
+  ctx.textBaseline = 'alphabetic';
 
-  const lineHeightPx = fontSize * 1.2 * scale;
+  const lineHeightPx = fontSize * 1.25 * scale;
+  const firstBaselineY = fontSize * 1.05 * scale;
   lines.forEach((line, idx) => {
-    ctx.fillText(line, 2 * scale, 1 * scale + idx * lineHeightPx);
+    ctx.fillText(line, 2 * scale, firstBaselineY + idx * lineHeightPx);
   });
 
   const pngDataUrl = canvas.toDataURL('image/png');

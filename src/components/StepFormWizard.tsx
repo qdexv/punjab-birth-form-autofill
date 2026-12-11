@@ -609,6 +609,57 @@ export const StepFormWizard: React.FC<StepFormWizardProps> = ({
             </div>
           </div>
 
+          {formType === 'issuance-nac-3p' && (
+            <div className="p-4 rounded-lg bg-indigo-50/50 border border-indigo-200 space-y-3">
+              <div className="text-xs font-semibold text-indigo-900">
+                37. Is Birth Certificate Available? (Existing Registration Details)
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <div>
+                  <label className={labelCls}>Certificate Available? *</label>
+                  <select
+                    className={inputCls}
+                    value={data.isBirthCertAvailable}
+                    onChange={(e) =>
+                      update('isBirthCertAvailable', e.target.value as BirthFormData['isBirthCertAvailable'])
+                    }
+                  >
+                    <option value="">Select</option>
+                    <option value="Yes">Yes (Have Reg. No.)</option>
+                    <option value="No">No (Search / NAC)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className={labelCls}>35.a Birth Registration No.</label>
+                  <input
+                    className={inputCls}
+                    value={data.prevBirthRegNo}
+                    onChange={(e) => update('prevBirthRegNo', e.target.value)}
+                    placeholder="e.g. B-2020-12345"
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>35.b Date of Registration</label>
+                  <input
+                    type="date"
+                    className={inputCls}
+                    value={data.prevBirthRegDate}
+                    onChange={(e) => update('prevBirthRegDate', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>35.c No. of Copies</label>
+                  <input
+                    className={inputCls}
+                    value={data.copiesRequired}
+                    onChange={(e) => update('copiesRequired', e.target.value)}
+                    placeholder="e.g. 2"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
           {afterOneYear && (
             <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
               <strong>After 1 Year Registration Detected:</strong> Because the birth date is more than 1 year ago,
