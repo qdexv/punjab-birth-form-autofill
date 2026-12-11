@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -18,7 +18,7 @@ import type {
 import { buildMappedPdfFields, validateMandatoryFields } from '../utils/formMapper';
 import { buildIssuancePdfFields, validateIssuanceMandatoryFields } from '../utils/issuanceFormMapper';
 import { generateFilledPdf } from '../utils/pdfFiller';
-import { toPunjabi } from '../utils/punjabiTransliterator';
+import { toPunjabi, convertToPunjabiOnline } from '../utils/punjabiTransliterator';
 
 interface StepReviewAndDownloadProps {
   originalPdfBytes: ArrayBuffer;
@@ -55,9 +55,11 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [downloadedOnce, setDownloadedOnce] = useState(false);
 
-  // Merge user-edited English overrides, checkbox overrides, and re-sync paired Punjabi fields
+  // Merge user-edited English overrides, checkbox overrides, and online Punjabi conversions
   const [englishOverrides, setEnglishOverrides] = useState<Record<string, string>>({});
   const [checkboxOverrides, setCheckboxOverrides] = useState<Record<string, boolean>>({});
+  const [onlinePunjabi, setOnlinePunjabi] = useState<Record<string, string>>({});
+  const [isConvertingPunjabi, setIsConvertingPunjabi] = useState(false);
 
   const EN_TO_PA_PAIR: Record<string, string> = {
     p1_childName_en: 'p1_childName_pa',
@@ -77,11 +79,109 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
     i2_birthAddr_en: 'i2_birthAddr_pa',
   };
 
+  const mergedAiTranslated = useMemo(
+    () => ({ ...onlinePunjabi, ...aiTranslatedFields }),
+    [onlinePunjabi, aiTranslatedFields]
+  );
+
+  // Auto-upgrade Punjabi fields using the free `/api/punjabi` endpoint on load/edit
+  useEffect(() => {
+    let cancelled = false;
+    const corrAddr = formData.correspondenceSameAsPermanent
+      ? formData.applicantPermanentAddress
+      : formData.applicantCorrespondenceAddress;
+
+    const pairs: Array<{ id: string; text: string }> =
+      analysis.formType === 'issuance-nac-3p'
+        ? [
+            { id: 'i1_appName_pa', text: formData.applicantName },
+            { id: 'i1_appFather_pa', text: formData.applicantFatherName },
+            { id: 'i1_appMother_pa', text: formData.applicantMotherName },
+            { id: 'i1_appAddr_pa', text: corrAddr },
+            { id: 'i2_childName_pa', text: englishOverrides['i2_childName_en'] ?? formData.childName },
+            { id: 'i2_father_pa', text: englishOverrides['i2_father_en'] ?? formData.childFatherName },
+            { id: 'i2_mother_pa', text: englishOverrides['i2_mother_en'] ?? formData.childMotherName },
+            { id: 'i2_grand_pa', text: englishOverrides['i2_grand_en'] ?? formData.childGrandfatherName },
+            { id: 'i2_parentsBirth_pa', text: englishOverrides['i2_parentsBirth_en'] ?? formData.parentsAddressAtBirth },
+            {
+              id: 'i2_parentsPerm_pa',
+              text:
+                englishOverrides['i2_parentsPerm_en'] ??
+                (formData.parentsPermanentSameAsAtBirth
+                  ? formData.parentsAddressAtBirth
+                  : formData.parentsPermanentAddress),
+            },
+            { id: 'i2_instName_pa', text: englishOverrides['i2_instName_en'] ?? formData.institutionNameAndAddress },
+            {
+              id: 'i2_birthAddr_pa',
+              text:
+                englishOverrides['i2_birthAddr_en'] ??
+                (formData.placeOfBirthType === 'Govt. hospital' ||
+                formData.placeOfBirthType === 'Private Hospital'
+                  ? formData.institutionNameAndAddress
+                  : formData.homeOrOtherBirthAddress),
+            },
+          ]
+        : [
+            { id: 'p1_childName_pa', text: englishOverrides['p1_childName_en'] ?? formData.childName },
+            { id: 'p2_parentsAddrBirth_pa', text: englishOverrides['p2_parentsAddrBirth_en'] ?? formData.parentsAddressAtBirth },
+            {
+              id: 'p2_parentsAddrPerm_pa',
+              text:
+                englishOverrides['p2_parentsAddrPerm_en'] ??
+                (formData.parentsPermanentSameAsAtBirth
+                  ? formData.parentsAddressAtBirth
+                  : formData.parentsPermanentAddress),
+            },
+            { id: 'p2_instAddr_pa', text: englishOverrides['p2_instAddr_en'] ?? formData.institutionNameAndAddress },
+            { id: 'p3_homeAddr_pa', text: englishOverrides['p3_homeAddr_en'] ?? formData.homeOrOtherBirthAddress },
+            {
+              id: 'p3_infName_pa',
+              text:
+                englishOverrides['p3_infName_en'] ??
+                (formData.informantSameAsApplicant ? formData.applicantName : formData.informantName),
+            },
+            {
+              id: 'p3_infAddr_pa',
+              text:
+                englishOverrides['p3_infAddr_en'] ??
+                (formData.informantSameAsApplicant ? corrAddr : formData.informantAddress),
+            },
+          ];
+
+    const pending = pairs.filter(
+      (p) => p.text.trim().length > 0 && punjabiOverrides[p.id] === undefined && !aiTranslatedFields[p.id]
+    );
+    if (pending.length === 0) return;
+
+    setIsConvertingPunjabi(true);
+    Promise.all(
+      pending.map(async (p) => [p.id, await convertToPunjabiOnline(p.text, 'transliterate')] as const)
+    )
+      .then((results) => {
+        if (cancelled) return;
+        setOnlinePunjabi((prev) => {
+          const next = { ...prev };
+          for (const [id, val] of results) {
+            next[id] = val;
+          }
+          return next;
+        });
+      })
+      .finally(() => {
+        if (!cancelled) setIsConvertingPunjabi(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [formData, englishOverrides, punjabiOverrides, aiTranslatedFields, analysis.formType]);
+
   const mappedFields: MappedPdfField[] = useMemo(() => {
     const base =
       analysis.formType === 'issuance-nac-3p'
-        ? buildIssuancePdfFields(formData, punjabiOverrides, aiTranslatedFields)
-        : buildMappedPdfFields(formData, punjabiOverrides, aiTranslatedFields);
+        ? buildIssuancePdfFields(formData, punjabiOverrides, mergedAiTranslated)
+        : buildMappedPdfFields(formData, punjabiOverrides, mergedAiTranslated);
     return base.map((f) => {
       if (f.kind === 'checkbox' && checkboxOverrides[f.id] !== undefined) {
         const checked = checkboxOverrides[f.id];
@@ -95,14 +195,14 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
         if (pairedEnId && englishOverrides[pairedEnId] !== undefined) {
           return {
             ...f,
-            value: toPunjabi(englishOverrides[pairedEnId]),
-            source: 'ai-transliterated',
+            value: onlinePunjabi[f.id] || toPunjabi(englishOverrides[pairedEnId]),
+            source: onlinePunjabi[f.id] ? 'ai-translated' : 'ai-transliterated',
           };
         }
       }
       return f;
     });
-  }, [formData, punjabiOverrides, aiTranslatedFields, englishOverrides, checkboxOverrides, analysis.formType]);
+  }, [formData, punjabiOverrides, mergedAiTranslated, onlinePunjabi, englishOverrides, checkboxOverrides, analysis.formType]);
 
   const missingWarnings = useMemo(
     () =>
@@ -187,8 +287,14 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
         <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col max-h-[760px]">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-3 flex-wrap">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
                 Review & Edit Mapped Values — Page {selectedPage}
+                {isConvertingPunjabi && (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-normal text-indigo-600">
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                    Converting Punjabi...
+                  </span>
+                )}
               </h3>
               <p className="text-xs text-slate-500">
                 Edit any English or Punjabi (ਪੰਜਾਬੀ) field below. Changes update the live preview immediately.
@@ -279,7 +385,10 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
                           </span>
                           <button
                             type="button"
-                            onClick={() => onOverrideField(field.id, toPunjabi(field.value))}
+                            onClick={async () => {
+                              const converted = await convertToPunjabiOnline(field.value, 'transliterate');
+                              onOverrideField(field.id, converted);
+                            }}
                             className="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-medium cursor-pointer"
                           >
                             Convert to ਪੰਜਾਬੀ

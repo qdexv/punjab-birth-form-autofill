@@ -55,7 +55,7 @@ function serveFile(res, filePath) {
   });
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const reqUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
   const pathname = decodeURIComponent(reqUrl.pathname);
 
@@ -72,6 +72,39 @@ const server = http.createServer((req, res) => {
       uptimeSeconds: Math.round(process.uptime()),
       timestamp: new Date().toISOString(),
     });
+    return;
+  }
+
+  // Free English-to-Punjabi transliteration / translation proxy (no server storage)
+  if (pathname === '/api/punjabi') {
+    const text = (reqUrl.searchParams.get('text') || '').trim();
+    const mode = reqUrl.searchParams.get('mode') === 'translate' ? 'translate' : 'transliterate';
+    if (!text) {
+      sendJson(res, 200, { punjabi: '' });
+      return;
+    }
+
+    try {
+      if (mode === 'translate') {
+        const gtxUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pa&dt=t&q=${encodeURIComponent(text)}`;
+        const upstream = await fetch(gtxUrl);
+        if (!upstream.ok) throw new Error(`Upstream ${upstream.status}`);
+        const json = await upstream.json();
+        const translated = Array.isArray(json?.[0])
+          ? json[0].map((seg) => seg?.[0] || '').join('').trim()
+          : '';
+        sendJson(res, 200, { punjabi: translated || text, mode });
+      } else {
+        const itUrl = `https://inputtools.google.com/request?text=${encodeURIComponent(text)}&itc=pa-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8&app=demopage`;
+        const upstream = await fetch(itUrl);
+        if (!upstream.ok) throw new Error(`Upstream ${upstream.status}`);
+        const json = await upstream.json();
+        const candidate = json?.[1]?.[0]?.[1]?.[0];
+        sendJson(res, 200, { punjabi: typeof candidate === 'string' && candidate ? candidate : text, mode });
+      }
+    } catch {
+      sendJson(res, 502, { error: 'Upstream Punjabi service unavailable' });
+    }
     return;
   }
 

@@ -736,3 +736,40 @@ export async function translateWithGemini(
   const result = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
   return result || toPunjabi(englishText);
 }
+
+const onlineCache = new Map<string, string>();
+
+/**
+ * Free online English-to-Punjabi conversion via `/api/punjabi` proxy
+ * (Google Input Tools for names/addresses, Google Translate for sentences),
+ * with in-memory caching and automatic fallback to offline `toPunjabi()`.
+ */
+export async function convertToPunjabiOnline(
+  englishText: string,
+  mode: 'transliterate' | 'translate' = 'transliterate'
+): Promise<string> {
+  const trimmed = englishText.trim();
+  if (!trimmed) return '';
+  if (/[\u0A00-\u0A7F]/.test(trimmed)) return trimmed;
+
+  const cacheKey = `${mode}:${trimmed.toLowerCase()}`;
+  const cached = onlineCache.get(cacheKey);
+  if (cached) return cached;
+
+  try {
+    const res = await fetch(
+      `/api/punjabi?text=${encodeURIComponent(trimmed)}&mode=${mode}`
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = (await res.json()) as { punjabi?: string };
+    const result = data.punjabi?.trim();
+    if (result && /[\u0A00-\u0A7F]/.test(result)) {
+      onlineCache.set(cacheKey, result);
+      return result;
+    }
+  } catch {
+    // Fallback cleanly to deterministic offline transliterator
+  }
+
+  return toPunjabi(trimmed);
+}
