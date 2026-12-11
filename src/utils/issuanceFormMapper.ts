@@ -201,11 +201,11 @@ export function buildIssuancePdfFields(
     data.relationWithBeneficiary === 'Self'
       ? 'Self / ਖੁਦ'
       : data.relationOtherText;
-  addText('i1_rel', 1, '22. Relation with Beneficiary', 'Part 2 - Service', relText, { x: 0.432, y: 0.722, width: 0.30, height: 0.020 }, { mandatory: true });
-  addPunjabi('i1_appName_pa', 1, '23. Applicant Name (Punjabi Only)', 'Part 2 - Service', data.applicantName, { x: 0.402, y: 0.754, width: 0.33, height: 0.020 }, { maxLines: 1, mandatory: true });
-  addPunjabi('i1_appFather_pa', 1, '24. Father Name (Punjabi Only)', 'Part 2 - Service', data.applicantFatherName, { x: 0.402, y: 0.778, width: 0.33, height: 0.020 }, { maxLines: 1, mandatory: true });
-  addPunjabi('i1_appMother_pa', 1, '25. Mother Name (Punjabi Only)', 'Part 2 - Service', data.applicantMotherName, { x: 0.402, y: 0.802, width: 0.33, height: 0.020 }, { maxLines: 1, mandatory: true });
-  addPunjabi('i1_appAddr_pa', 1, '26. Applicant Address (Punjabi Only)', 'Part 2 - Service', corrAddress, { x: 0.402, y: 0.854, width: 0.33, height: 0.038 }, { maxLines: 2, mandatory: true });
+  addText('i1_rel', 1, '22. Relation with Beneficiary', 'Part 2 - Service', relText, { x: 0.492, y: 0.728, width: 0.24, height: 0.020 }, { mandatory: true });
+  addPunjabi('i1_appName_pa', 1, '23. Applicant Name (Punjabi Only)', 'Part 2 - Service', data.applicantName, { x: 0.492, y: 0.756, width: 0.24, height: 0.020 }, { maxLines: 1, mandatory: true });
+  addPunjabi('i1_appFather_pa', 1, '24. Father Name (Punjabi Only)', 'Part 2 - Service', data.applicantFatherName, { x: 0.492, y: 0.780, width: 0.24, height: 0.020 }, { maxLines: 1, mandatory: true });
+  addPunjabi('i1_appMother_pa', 1, '25. Mother Name (Punjabi Only)', 'Part 2 - Service', data.applicantMotherName, { x: 0.492, y: 0.804, width: 0.24, height: 0.020 }, { maxLines: 1, mandatory: true });
+  addPunjabi('i1_appAddr_pa', 1, '26. Applicant Address (Punjabi Only)', 'Part 2 - Service', corrAddress, { x: 0.492, y: 0.854, width: 0.24, height: 0.038 }, { maxLines: 2, mandatory: true });
 
   // ==================== PAGE 2 ====================
   addText('i2_childName_en', 2, '27. Beneficiary Name (English)', 'Beneficiary Details', data.childName, { x: 0.425, y: 0.118, width: 0.26, height: 0.024 }, { mandatory: true });
