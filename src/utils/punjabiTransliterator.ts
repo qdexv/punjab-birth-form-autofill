@@ -270,7 +270,7 @@ function transliterateWord(word: string): string {
   }
 
   // Normalize common Punjabi English-spelling endings like "-inder" -> "ਿੰਦਰ"
-  let normalized = lower.replace(/inder\b/g, 'indr');
+  let normalized = lower.replace(/inder\b/g, 'indar');
 
   let i = 0;
   let out = '';
