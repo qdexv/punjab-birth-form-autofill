@@ -48,6 +48,10 @@ const OFFICIAL_DICTIONARY: Record<string, string> = {
   mohalla: 'ਮੁਹੱਲਾ',
   street: 'ਗਲੀ',
   road: 'ਰੋਡ',
+  bazar: 'ਬਜ਼ਾਰ',
+  bazaar: 'ਬਜ਼ਾਰ',
+  wala: 'ਵਾਲਾ',
+  wali: 'ਵਾਲੀ',
   nagar: 'ਨਗਰ',
   colony: 'ਕਾਲੋਨੀ',
   enclave: 'ਐਨਕਲੇਵ',
@@ -269,8 +273,11 @@ function transliterateWord(word: string): string {
     return word;
   }
 
-  // Normalize common Punjabi English-spelling endings like "-inder" -> "ਿੰਦਰ"
-  let normalized = lower.replace(/inder\b/g, 'indar');
+  // Normalize common Punjabi English-spelling endings:
+  // "-inder" -> "ਿੰਦਰ" (Harjinder -> ਹਰਜਿੰਦਰ), "-jit" -> "jeet" (Manjit -> ਮਨਜੀਤ)
+  let normalized = lower
+    .replace(/inder\b/g, 'indar')
+    .replace(/jit\b/g, 'jeet');
 
   let i = 0;
   let out = '';
