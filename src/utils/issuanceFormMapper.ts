@@ -293,13 +293,11 @@ export function buildIssuancePdfFields(
     addText('i3_municipal', 3, '44. Municipal Corp / Council / Nagar Panchayat', 'Urban Birth Details', data.urbanMunicipalBody, { x: 0.425, y: 0.215, width: 0.50, height: 0.028 }, { maxLines: 2 });
   }
 
-  if (data.isBirthCertAvailable === 'No') {
-    addCheck('i3_yr_1', 3, '45. Search Years: 1', 'NAC Record Search', data.nacSearchYears === '1', 0.435, 0.290);
-    addCheck('i3_yr_2', 3, '45. Search Years: 2', 'NAC Record Search', data.nacSearchYears === '2', 0.648, 0.290);
-    addCheck('i3_yr_3', 3, '45. Search Years: 3', 'NAC Record Search', data.nacSearchYears === '3', 0.830, 0.290);
-    addText('i3_fromYr', 3, '45. Search From (YYYY)', 'NAC Record Search', data.nacSearchFromYear, { x: 0.525, y: 0.314, width: 0.15, height: 0.016 });
-    addText('i3_toYr', 3, '45. Search To (YYYY)', 'NAC Record Search', data.nacSearchToYear, { x: 0.735, y: 0.314, width: 0.15, height: 0.016 });
-  }
+  addCheck('i3_yr_1', 3, '45. Search Years: 1', 'NAC Record Search', data.nacSearchYears === '1', 0.435, 0.290);
+  addCheck('i3_yr_2', 3, '45. Search Years: 2', 'NAC Record Search', data.nacSearchYears === '2', 0.648, 0.290);
+  addCheck('i3_yr_3', 3, '45. Search Years: 3', 'NAC Record Search', data.nacSearchYears === '3', 0.830, 0.290);
+  addText('i3_fromYr', 3, '45. Search From (YYYY)', 'NAC Record Search', data.nacSearchFromYear, { x: 0.525, y: 0.314, width: 0.15, height: 0.016 });
+  addText('i3_toYr', 3, '45. Search To (YYYY)', 'NAC Record Search', data.nacSearchToYear, { x: 0.735, y: 0.314, width: 0.15, height: 0.016 });
 
   addText('i3_declDate', 3, 'Declaration Date', 'Declaration', formatDisplayDate(data.declarationDate), { x: 0.145, y: 0.858, width: 0.20, height: 0.018 });
 

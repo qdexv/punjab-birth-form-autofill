@@ -947,43 +947,41 @@ export const StepFormWizard: React.FC<StepFormWizardProps> = ({
             </div>
           )}
 
-          {data.isBirthCertAvailable === 'No' && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-lg bg-amber-50/60 border border-amber-200">
-              <div>
-                <label className={labelCls}>45. Number of Years for Record Search *</label>
-                <select
-                  className={inputCls}
-                  value={data.nacSearchYears}
-                  onChange={(e) =>
-                    update('nacSearchYears', e.target.value as BirthFormData['nacSearchYears'])
-                  }
-                >
-                  <option value="">Select</option>
-                  <option value="1">1 Year</option>
-                  <option value="2">2 Years</option>
-                  <option value="3">3 Years (Required if DOB &gt; 1 year old)</option>
-                </select>
-              </div>
-              <div>
-                <label className={labelCls}>From (YYYY)</label>
-                <input
-                  className={inputCls}
-                  value={data.nacSearchFromYear}
-                  onChange={(e) => update('nacSearchFromYear', e.target.value)}
-                  placeholder="e.g. 2019"
-                />
-              </div>
-              <div>
-                <label className={labelCls}>To (YYYY)</label>
-                <input
-                  className={inputCls}
-                  value={data.nacSearchToYear}
-                  onChange={(e) => update('nacSearchToYear', e.target.value)}
-                  placeholder="e.g. 2021"
-                />
-              </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-lg bg-amber-50/60 border border-amber-200">
+            <div>
+              <label className={labelCls}>45. Number of Years for Record Search (NAC)</label>
+              <select
+                className={inputCls}
+                value={data.nacSearchYears}
+                onChange={(e) =>
+                  update('nacSearchYears', e.target.value as BirthFormData['nacSearchYears'])
+                }
+              >
+                <option value="">Select</option>
+                <option value="1">1 Year</option>
+                <option value="2">2 Years</option>
+                <option value="3">3 Years (Required if DOB &gt; 1 year old)</option>
+              </select>
             </div>
-          )}
+            <div>
+              <label className={labelCls}>From (YYYY)</label>
+              <input
+                className={inputCls}
+                value={data.nacSearchFromYear}
+                onChange={(e) => update('nacSearchFromYear', e.target.value)}
+                placeholder="e.g. 2019"
+              />
+            </div>
+            <div>
+              <label className={labelCls}>To (YYYY)</label>
+              <input
+                className={inputCls}
+                value={data.nacSearchToYear}
+                onChange={(e) => update('nacSearchToYear', e.target.value)}
+                placeholder="e.g. 2021"
+              />
+            </div>
+          </div>
         </div>
       )}
 
