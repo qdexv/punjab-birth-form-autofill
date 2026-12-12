@@ -41,7 +41,8 @@ export const StepUpload: React.FC<StepUploadProps> = ({
               1. Upload Original Punjab Birth Form PDF
             </h2>
             <p className="text-sm text-slate-600 mt-1">
-              Supports both the 7-page <strong>Delayed Registration of Birth (Form No. 1)</strong> and the 3-page{' '}
+              Supports the 7-page <strong>Delayed Registration of Birth (Form No. 1)</strong>, the 11-page{' '}
+              <strong>Delayed Registration + Annexures (Dai / Nanke / DPH-361)</strong>, and the 3-page{' '}
               <strong>Issuance of Birth Certificate / Non-Availability Certificate</strong> PDF (digital or scanned).
             </p>
           </div>
@@ -155,6 +156,8 @@ export const StepUpload: React.FC<StepUploadProps> = ({
               Detected Form:{' '}
               {analysis.formType === 'issuance-nac-3p'
                 ? 'Issuance of Birth Certificate / Non Availability Certificate (3-Page Form)'
+                : analysis.formType === 'delayed-birth-11p'
+                ? 'Delayed Registration of Birth + Dai/Nanke/DPH-361 Annexures (11-Page Form)'
                 : 'Delayed Registration of Birth — Information Form No. 1 (7-Page Form)'}
             </div>
 

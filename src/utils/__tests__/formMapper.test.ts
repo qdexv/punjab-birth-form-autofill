@@ -136,4 +136,20 @@ describe('issuanceFormMapper (3-page Issuance / NAC form)', () => {
     const missing = validateIssuanceMandatoryFields(data);
     expect(missing.length).toBeGreaterThan(10);
   });
+
+  it('maps Pages 8-11 annexures when includeAnnexures is true', () => {
+    const data = createInitialFormData();
+    data.childName = 'Simran Kaur';
+    data.childDob = '2020-03-10';
+    data.selfDeclDaiName = 'Banto Devi';
+    data.daiVillage = 'Sidhwan';
+    data.nankeDeclarantName = 'Karamjit Singh';
+    data.fatherEducation = '10th Pass';
+
+    const fields = buildMappedPdfFields(data, {}, {}, true);
+    expect(fields.some((f) => f.page === 8 && f.id === 'p8_daiName')).toBe(true);
+    expect(fields.some((f) => f.page === 9 && f.id === 'p9_daiVillage')).toBe(true);
+    expect(fields.some((f) => f.page === 10 && f.id === 'p10_declName')).toBe(true);
+    expect(fields.some((f) => f.page === 11 && f.id === 'p11_fatherEdu')).toBe(true);
+  });
 });

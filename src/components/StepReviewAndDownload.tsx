@@ -147,6 +147,42 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
                 englishOverrides['p3_infAddr_en'] ??
                 (formData.informantSameAsApplicant ? corrAddr : formData.informantAddress),
             },
+            ...(analysis.formType === 'delayed-birth-11p'
+              ? [
+                  { id: 'p8_childName', text: formData.childName },
+                  { id: 'p8_mother', text: formData.childMotherName },
+                  { id: 'p8_father', text: formData.childFatherName },
+                  { id: 'p8_daiName', text: formData.selfDeclDaiName },
+                  { id: 'p8_daiHusband', text: formData.daiHusbandName },
+                  { id: 'p8_daiVillage', text: formData.daiVillage },
+                  { id: 'p9_daiName', text: formData.selfDeclDaiName },
+                  { id: 'p9_daiHusband', text: formData.daiHusbandName },
+                  { id: 'p9_daiVillage', text: formData.daiVillage },
+                  { id: 'p9_childName', text: formData.childName },
+                  { id: 'p9_mother', text: formData.childMotherName },
+                  { id: 'p9_father', text: formData.childFatherName },
+                  { id: 'p9_parentsVillage', text: formData.selfDeclPaternalVillage || formData.applicantPermanentVillage },
+                  { id: 'p10_declName', text: formData.nankeDeclarantName },
+                  { id: 'p10_declParent', text: formData.nankeFatherOrHusbandName },
+                  { id: 'p10_declAddr', text: formData.nankeAddress },
+                  { id: 'p10_mother', text: formData.childMotherName },
+                  { id: 'p10_father', text: formData.childFatherName },
+                  { id: 'p10_paternalVillage', text: formData.selfDeclPaternalVillage },
+                  { id: 'p10_childName', text: formData.childName },
+                  { id: 'p10_maternalVillage', text: formData.selfDeclMaternalVillage },
+                  { id: 'p10_childName2', text: formData.childName },
+                  { id: 'p11_childName', text: formData.childName },
+                  { id: 'p11_father', text: formData.childFatherName },
+                  { id: 'p11_grandfather', text: formData.childGrandfatherName },
+                  { id: 'p11_birthplace', text: formData.institutionNameAndAddress },
+                  { id: 'p11_homeAddr', text: formData.homeOrOtherBirthAddress },
+                  { id: 'p11_parentsBirth', text: formData.parentsAddressAtBirth },
+                  { id: 'p11_fatherEdu', text: formData.fatherEducation },
+                  { id: 'p11_motherEdu', text: formData.motherEducation },
+                  { id: 'p11_fatherOcc', text: formData.fatherOccupation },
+                  { id: 'p11_motherOcc', text: formData.motherOccupation },
+                ]
+              : []),
           ];
 
     const pending = pairs.filter(
@@ -181,7 +217,12 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
     const base =
       analysis.formType === 'issuance-nac-3p'
         ? buildIssuancePdfFields(formData, punjabiOverrides, mergedAiTranslated)
-        : buildMappedPdfFields(formData, punjabiOverrides, mergedAiTranslated);
+        : buildMappedPdfFields(
+            formData,
+            punjabiOverrides,
+            mergedAiTranslated,
+            analysis.formType === 'delayed-birth-11p'
+          );
     return base.map((f) => {
       if (f.kind === 'checkbox' && checkboxOverrides[f.id] !== undefined) {
         const checked = checkboxOverrides[f.id];

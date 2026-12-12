@@ -985,7 +985,7 @@ export const StepFormWizard: React.FC<StepFormWizardProps> = ({
         </div>
       )}
 
-      {activeTab === 'additional' && formType === 'delayed-birth-7p' && (
+      {activeTab === 'additional' && (formType === 'delayed-birth-7p' || formType === 'delayed-birth-11p') && (
         <div className="space-y-5">
           {/* Informant & Block Office */}
           <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
@@ -1317,7 +1317,7 @@ export const StepFormWizard: React.FC<StepFormWizardProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {data.placeOfBirthType === 'Home' && (
+                  {(data.placeOfBirthType === 'Home' || formType === 'delayed-birth-11p') && (
                     <div>
                       <label className={labelCls}>2. Dai / Midwife Name (Home Birth)</label>
                       <input
@@ -1349,6 +1349,138 @@ export const StepFormWizard: React.FC<StepFormWizardProps> = ({
               </div>
             )}
           </div>
+
+          {formType === 'delayed-birth-11p' && (
+            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <h3 className="text-base font-semibold text-slate-900 border-b border-slate-100 pb-2">
+                Pages 8–11 Annexures (Dai Certificate, Nanke Declaration &amp; D.P.H. 361 Birth Report)
+              </h3>
+              <p className="text-xs text-slate-500">
+                Child, parents, address, and birth date details are auto-mapped from Tabs 1–3. Fill any additional annexure fields below:
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className={labelCls}>Dai Husband Name (Pages 8–9)</label>
+                  <input
+                    className={inputCls}
+                    value={data.daiHusbandName}
+                    onChange={(e) => update('daiHusbandName', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Dai Age (Page 9)</label>
+                  <input
+                    className={inputCls}
+                    value={data.daiAge}
+                    onChange={(e) => update('daiAge', e.target.value)}
+                    placeholder="e.g. 52"
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Dai Village (Pages 8–9)</label>
+                  <input
+                    className={inputCls}
+                    value={data.daiVillage}
+                    onChange={(e) => update('daiVillage', e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
+                <div>
+                  <label className={labelCls}>Nanke Declarant Name (Page 10)</label>
+                  <input
+                    className={inputCls}
+                    value={data.nankeDeclarantName}
+                    onChange={(e) => update('nankeDeclarantName', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Nanke Father / Husband Name</label>
+                  <input
+                    className={inputCls}
+                    value={data.nankeFatherOrHusbandName}
+                    onChange={(e) => update('nankeFatherOrHusbandName', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Nanke Address (Page 10)</label>
+                  <input
+                    className={inputCls}
+                    value={data.nankeAddress}
+                    onChange={(e) => update('nankeAddress', e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2 border-t border-slate-100">
+                <div>
+                  <label className={labelCls}>Father Education (Page 11)</label>
+                  <input
+                    className={inputCls}
+                    value={data.fatherEducation}
+                    onChange={(e) => update('fatherEducation', e.target.value)}
+                    placeholder="e.g. 10th Pass"
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Mother Education (Page 11)</label>
+                  <input
+                    className={inputCls}
+                    value={data.motherEducation}
+                    onChange={(e) => update('motherEducation', e.target.value)}
+                    placeholder="e.g. 12th Pass"
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Father Occupation (Page 11)</label>
+                  <input
+                    className={inputCls}
+                    value={data.fatherOccupation}
+                    onChange={(e) => update('fatherOccupation', e.target.value)}
+                    placeholder="e.g. Farming"
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Mother Occupation (Page 11)</label>
+                  <input
+                    className={inputCls}
+                    value={data.motherOccupation}
+                    onChange={(e) => update('motherOccupation', e.target.value)}
+                    placeholder="e.g. Housewife"
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Mother Age at Marriage (Page 11)</label>
+                  <input
+                    className={inputCls}
+                    value={data.motherAgeAtMarriage}
+                    onChange={(e) => update('motherAgeAtMarriage', e.target.value)}
+                    placeholder="e.g. 22"
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Birth Weight (kg, Page 11)</label>
+                  <input
+                    className={inputCls}
+                    value={data.birthWeightKg}
+                    onChange={(e) => update('birthWeightKg', e.target.value)}
+                    placeholder="e.g. 3.1"
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Pregnancy Duration (Weeks)</label>
+                  <input
+                    className={inputCls}
+                    value={data.pregnancyDurationWeeks}
+                    onChange={(e) => update('pregnancyDurationWeeks', e.target.value)}
+                    placeholder="e.g. 39"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

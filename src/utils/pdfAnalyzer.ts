@@ -208,14 +208,18 @@ export async function analyzePdfFile(
   const isIssuance3p =
     pageCount === 3 ||
     /Issuance of Birth Certificate|Non Availability Certificate/i.test(allLabels);
-  const formType: FormType = isIssuance3p ? 'issuance-nac-3p' : 'delayed-birth-7p';
+  const formType: FormType = isIssuance3p
+    ? 'issuance-nac-3p'
+    : pageCount >= 8
+    ? 'delayed-birth-11p'
+    : 'delayed-birth-7p';
 
   return {
     fileName,
     fileSizeBytes: bytes.byteLength,
     pageCount,
     formType,
-    isExpectedSevenPageForm: pageCount === 7 || pageCount === 3,
+    isExpectedSevenPageForm: pageCount === 7 || pageCount === 3 || pageCount === 11,
     hasAcroFormFields: acroFormFieldNames.length > 0,
     acroFormFieldNames,
     isScannedPdf: anyScanned,

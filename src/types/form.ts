@@ -1,4 +1,4 @@
-export type FormType = 'delayed-birth-7p' | 'issuance-nac-3p';
+export type FormType = 'delayed-birth-7p' | 'delayed-birth-11p' | 'issuance-nac-3p';
 export type Gender = '' | 'Male' | 'Female' | 'Transgender';
 export type MaritalStatus = '' | 'Married' | 'Unmarried' | 'Divorced' | 'Separated' | 'Widowed';
 export type RegionType = '' | 'Rural' | 'Urban';
@@ -141,6 +141,23 @@ export interface BirthFormData {
   nacSearchYears: '' | '1' | '2' | '3';
   nacSearchFromYear: string;
   nacSearchToYear: string;
+
+  // Pages 8-11 Annexures (Dai Certificate, Dai Decl, Nanke Decl, DPH-361)
+  daiHusbandName: string;
+  daiAge: string;
+  daiVillage: string;
+  nankeDeclarantName: string;
+  nankeFatherOrHusbandName: string;
+  nankeAddress: string;
+  fatherEducation: string;
+  motherEducation: string;
+  fatherOccupation: string;
+  motherOccupation: string;
+  motherAgeAtMarriage: string;
+  deliveryAttentionType: '' | '1' | '2' | '3' | '4' | '5';
+  deliveryMethod: '' | '1' | '2' | '3';
+  birthWeightKg: string;
+  pregnancyDurationWeeks: string;
 }
 
 export type FieldValueSource = 'user' | 'auto-mapped' | 'ai-transliterated' | 'ai-translated' | 'user-edited';
