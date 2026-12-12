@@ -634,17 +634,26 @@ export const StepFormWizard: React.FC<StepFormWizardProps> = ({
                   <input
                     className={inputCls}
                     value={data.prevBirthRegNo}
-                    onChange={(e) => update('prevBirthRegNo', e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      onChange({
+                        ...data,
+                        prevBirthRegNo: val,
+                        isBirthCertAvailable:
+                          val.trim() && data.isBirthCertAvailable === '' ? 'Yes' : data.isBirthCertAvailable,
+                      });
+                    }}
                     placeholder="e.g. B-2020-12345"
                   />
                 </div>
                 <div>
                   <label className={labelCls}>35.b Date of Registration</label>
                   <input
-                    type="date"
+                    type="text"
                     className={inputCls}
                     value={data.prevBirthRegDate}
                     onChange={(e) => update('prevBirthRegDate', e.target.value)}
+                    placeholder="DD/MM/YYYY"
                   />
                 </div>
                 <div>
@@ -919,10 +928,11 @@ export const StepFormWizard: React.FC<StepFormWizardProps> = ({
               <div>
                 <label className={labelCls}>35.b Date of Registration *</label>
                 <input
-                  type="date"
+                  type="text"
                   className={inputCls}
                   value={data.prevBirthRegDate}
                   onChange={(e) => update('prevBirthRegDate', e.target.value)}
+                  placeholder="DD/MM/YYYY"
                 />
               </div>
               <div>

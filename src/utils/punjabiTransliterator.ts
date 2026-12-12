@@ -756,75 +756,44 @@ export async function convertToPunjabiOnline(
   const cached = onlineCache.get(cacheKey);
   if (cached) return cached;
 
+  // Pre-expand Punjab-specific abbreviations so Google Translate keeps official wording
+  const prepped =
+    mode === 'transliterate'
+      ? trimmed
+          .replace(/\bVPO\b\.?/gi, 'Village and Post Office')
+          .replace(/\bH\.?No\.?\b/gi, 'House No.')
+      : trimmed;
+
+  // 1. Try Google Translate gtx directly from the browser (CORS: *, uses user's own IP, no server proxy needed)
   try {
-    if (mode === 'translate') {
-      const res = await fetch(
-        `/api/punjabi?text=${encodeURIComponent(trimmed)}&mode=translate`
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const gtxUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pa&dt=t&q=${encodeURIComponent(prepped)}`;
+    const res = await fetch(gtxUrl);
+    if (res.ok) {
+      const json = (await res.json()) as unknown[][];
+      const translated = Array.isArray(json?.[0])
+        ? json[0].map((seg: unknown) => (Array.isArray(seg) ? String(seg[0] || '') : '')).join('').trim()
+        : '';
+      if (translated && /[\u0A00-\u0A7F]/.test(translated)) {
+        onlineCache.set(cacheKey, translated);
+        return translated;
+      }
+    }
+  } catch {
+    // Fall through to /api/punjabi or offline transliterator
+  }
+
+  // 2. Fallback to /api/punjabi proxy (Google Input Tools)
+  try {
+    const res = await fetch(
+      `/api/punjabi?text=${encodeURIComponent(trimmed)}&mode=${mode}`
+    );
+    if (res.ok) {
       const data = (await res.json()) as { punjabi?: string };
       const result = data.punjabi?.trim();
       if (result && /[\u0A00-\u0A7F]/.test(result)) {
         onlineCache.set(cacheKey, result);
         return result;
       }
-      return toPunjabi(trimmed);
-    }
-
-    // For transliteration: replace multi-word official phrases first, then split by commas/slashes/numbers
-    // because Google Input Tools stops at commas/punctuation.
-    let working = trimmed;
-    const multiWordKeys = Object.keys(OFFICIAL_DICTIONARY)
-      .filter((k) => k.includes(' '))
-      .sort((a, b) => b.length - a.length);
-    for (const phrase of multiWordKeys) {
-      const regex = new RegExp(`\\b${phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
-      working = working.replace(regex, OFFICIAL_DICTIONARY[phrase]);
-    }
-
-    // Also replace standalone official abbreviations/keywords before sending chunks
-    working = working.replace(/\b(vpo|po|tehsil|teh|district|distt|dist|ward|no|pin|h\.no)\b\.?/gi, (m) => {
-      const key = m.replace(/\.$/, '').toLowerCase();
-      if (key === 'no') return 'ਨੰ.';
-      return OFFICIAL_DICTIONARY[key] || m;
-    });
-
-    // Split into segments by commas, slashes, hyphens, parentheses, Gurmukhi runs, or numbers
-    const parts = working.split(/([,/\-()\n]+|[\u0A00-\u0A7F\s]*[\u0A00-\u0A7F]+|[0-9]+)/);
-    const convertedParts = await Promise.all(
-      parts.map(async (part) => {
-        if (!part) return '';
-        if (/^[,/\-()\n\s0-9.]+$/.test(part) || /[\u0A00-\u0A7F]/.test(part)) {
-          return part;
-        }
-        const subTrimmed = part.trim();
-        if (!subTrimmed) return part;
-
-        const leadSpace = part.match(/^\s*/)?.[0] ?? '';
-        const trailSpace = part.match(/\s*$/)?.[0] ?? '';
-
-        const subKey = `transliterate:${subTrimmed.toLowerCase()}`;
-        let subOut = onlineCache.get(subKey);
-        if (!subOut) {
-          const res = await fetch(
-            `/api/punjabi?text=${encodeURIComponent(subTrimmed)}&mode=transliterate`
-          );
-          if (res.ok) {
-            const data = (await res.json()) as { punjabi?: string };
-            if (data.punjabi && /[\u0A00-\u0A7F]/.test(data.punjabi)) {
-              subOut = data.punjabi.trim();
-              onlineCache.set(subKey, subOut);
-            }
-          }
-        }
-        return `${leadSpace}${subOut || toPunjabi(subTrimmed)}${trailSpace}`;
-      })
-    );
-
-    const finalResult = convertedParts.join('').replace(/\s{2,}/g, ' ').trim();
-    if (finalResult) {
-      onlineCache.set(cacheKey, finalResult);
-      return finalResult;
     }
   } catch {
     // Fallback cleanly to deterministic offline transliterator

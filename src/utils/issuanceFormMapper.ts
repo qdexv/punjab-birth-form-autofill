@@ -36,7 +36,7 @@ export function validateIssuanceMandatoryFields(data: BirthFormData): MissingFie
   check(!data.childMaritalStatus, 'childMaritalStatus', 'Beneficiary Marital Status', 'Beneficiary Details', 2);
   check(!data.childDob.trim(), 'childDob', 'Date of Birth', 'Beneficiary Details', 2);
   check(!data.parentsAddressAtBirth.trim(), 'parentsAddressAtBirth', 'Parents Address at Birth', 'Beneficiary Details', 2);
-  check(!data.isBirthCertAvailable, 'isBirthCertAvailable', 'Is Birth Certificate Available (Yes/No)', 'Birth Certificate / NAC', 2);
+  check(!data.isBirthCertAvailable && !data.prevBirthRegNo.trim(), 'isBirthCertAvailable', 'Is Birth Certificate Available (Yes/No)', 'Birth Certificate / NAC', 2);
   check(!data.placeOfBirthType, 'placeOfBirthType', 'Place of Birth', 'Place of Birth Details', 2);
   check(!data.registrationDistrict.trim(), 'registrationDistrict', 'Birth District', 'Place of Birth Details', 2);
   check(!data.registrationRegion, 'registrationRegion', 'Birth Region (Urban/Rural)', 'Place of Birth Details', 2);
@@ -249,7 +249,7 @@ export function buildIssuancePdfFields(
   addCheck('i2_cert_yes', 2, '37. Certificate Available: Yes', 'Birth Certificate / NAC', certYes, 0.292, 0.588);
   addCheck('i2_cert_no', 2, '37. Certificate Available: No', 'Birth Certificate / NAC', data.isBirthCertAvailable === 'No', 0.892, 0.588);
 
-  if (certYes || data.prevBirthRegNo.trim() || data.prevBirthRegDate.trim() || data.copiesRequired.trim()) {
+  if (data.isBirthCertAvailable !== 'No') {
     addText('i2_regNo', 2, '35.a Birth Registration Number', 'Birth Certificate / NAC', data.prevBirthRegNo, { x: 0.610, y: 0.614, width: 0.30, height: 0.015 });
     addText('i2_regDate', 2, '35.b Date of Registration', 'Birth Certificate / NAC', formatDisplayDate(data.prevBirthRegDate), { x: 0.560, y: 0.632, width: 0.30, height: 0.015 });
     addText('i2_copies', 2, '35.c No. of Copies Required', 'Birth Certificate / NAC', data.copiesRequired, { x: 0.450, y: 0.648, width: 0.16, height: 0.015 });
