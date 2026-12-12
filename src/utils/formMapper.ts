@@ -595,55 +595,55 @@ export function buildMappedPdfFields(
   // ==================== PAGES 8–11 (11-Page Annexures) ====================
   if (includeAnnexures) {
     // Page 8: Dai Certificate
-    addPunjabi('p8_childName', 8, 'Dai Cert: Child Name', 'Page 8 - Dai Certificate', data.childName, { x: 0.455, y: 0.172, width: 0.25, height: 0.020 }, { maxLines: 1 });
-    addText('p8_dob', 8, 'Dai Cert: DOB', 'Page 8 - Dai Certificate', formatDisplayDate(data.childDob), { x: 0.115, y: 0.212, width: 0.18, height: 0.020 }, { source: 'auto-mapped' });
-    addPunjabi('p8_mother', 8, 'Dai Cert: Mother Name', 'Page 8 - Dai Certificate', data.childMotherName, { x: 0.435, y: 0.212, width: 0.48, height: 0.020 }, { maxLines: 1 });
-    addPunjabi('p8_father', 8, 'Dai Cert: Father Name', 'Page 8 - Dai Certificate', data.childFatherName, { x: 0.115, y: 0.246, width: 0.34, height: 0.020 }, { maxLines: 1 });
-    addPunjabi('p8_daiName', 8, 'Dai Cert (Tasdeek): Dai Name', 'Page 8 - Dai Certificate', data.selfDeclDaiName, { x: 0.495, y: 0.585, width: 0.24, height: 0.020 }, { maxLines: 1 });
-    addPunjabi('p8_daiHusband', 8, 'Dai Cert (Tasdeek): Husband Name', 'Page 8 - Dai Certificate', data.daiHusbandName, { x: 0.115, y: 0.620, width: 0.18, height: 0.020 }, { maxLines: 1 });
-    addPunjabi('p8_daiVillage', 8, 'Dai Cert (Tasdeek): Village', 'Page 8 - Dai Certificate', data.daiVillage, { x: 0.415, y: 0.620, width: 0.45, height: 0.020 }, { maxLines: 1 });
+    addPunjabi('p8_childName', 8, 'Dai Cert: Child Name', 'Page 8 - Dai Certificate', data.childName, { x: 0.455, y: 0.165, width: 0.27, height: 0.020 }, { maxLines: 1 });
+    addText('p8_dob', 8, 'Dai Cert: DOB', 'Page 8 - Dai Certificate', formatDisplayDate(data.childDob), { x: 0.105, y: 0.200, width: 0.18, height: 0.020 }, { source: 'auto-mapped' });
+    addPunjabi('p8_mother', 8, 'Dai Cert: Mother Name', 'Page 8 - Dai Certificate', data.childMotherName, { x: 0.430, y: 0.200, width: 0.46, height: 0.020 }, { maxLines: 1 });
+    addPunjabi('p8_father', 8, 'Dai Cert: Father Name', 'Page 8 - Dai Certificate', data.childFatherName, { x: 0.105, y: 0.236, width: 0.32, height: 0.020 }, { maxLines: 1 });
+    addPunjabi('p8_daiName', 8, 'Dai Cert (Tasdeek): Dai Name', 'Page 8 - Dai Certificate', data.selfDeclDaiName, { x: 0.495, y: 0.578, width: 0.24, height: 0.020 }, { maxLines: 1 });
+    addPunjabi('p8_daiHusband', 8, 'Dai Cert (Tasdeek): Husband Name', 'Page 8 - Dai Certificate', data.daiHusbandName, { x: 0.105, y: 0.614, width: 0.19, height: 0.020 }, { maxLines: 1 });
+    addPunjabi('p8_daiVillage', 8, 'Dai Cert (Tasdeek): Village', 'Page 8 - Dai Certificate', data.daiVillage, { x: 0.410, y: 0.614, width: 0.46, height: 0.020 }, { maxLines: 1 });
 
     // Page 9: Dai Self-Declaration
-    addPunjabi('p9_daiName', 9, 'Dai Decl: Dai Name', 'Page 9 - Dai Declaration', data.selfDeclDaiName, { x: 0.150, y: 0.185, width: 0.20, height: 0.018 }, { maxLines: 1 });
-    addText('p9_daiAge', 9, 'Dai Decl: Age', 'Page 9 - Dai Declaration', data.daiAge, { x: 0.415, y: 0.185, width: 0.08, height: 0.018 });
-    addPunjabi('p9_daiHusband', 9, 'Dai Decl: Husband Name', 'Page 9 - Dai Declaration', data.daiHusbandName, { x: 0.735, y: 0.185, width: 0.18, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p9_daiVillage', 9, 'Dai Decl: Village', 'Page 9 - Dai Declaration', data.daiVillage, { x: 0.215, y: 0.215, width: 0.38, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p9_childName', 9, 'Dai Decl #1: Child Name', 'Page 9 - Dai Declaration', data.childName, { x: 0.390, y: 0.275, width: 0.20, height: 0.018 }, { maxLines: 1 });
-    addText('p9_dob', 9, 'Dai Decl #1: DOB', 'Page 9 - Dai Declaration', formatDisplayDate(data.childDob), { x: 0.265, y: 0.305, width: 0.14, height: 0.018 }, { source: 'auto-mapped' });
-    addPunjabi('p9_mother', 9, 'Dai Decl #1: Mother Name', 'Page 9 - Dai Declaration', data.childMotherName, { x: 0.550, y: 0.305, width: 0.20, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p9_father', 9, 'Dai Decl #1: Father Name', 'Page 9 - Dai Declaration', data.childFatherName, { x: 0.265, y: 0.335, width: 0.24, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p9_parentsVillage', 9, 'Dai Decl #1: Village', 'Page 9 - Dai Declaration', data.selfDeclPaternalVillage || data.applicantPermanentVillage, { x: 0.630, y: 0.335, width: 0.20, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p9_daiName', 9, 'Dai Decl: Dai Name', 'Page 9 - Dai Declaration', data.selfDeclDaiName, { x: 0.145, y: 0.175, width: 0.20, height: 0.018 }, { maxLines: 1 });
+    addText('p9_daiAge', 9, 'Dai Decl: Age', 'Page 9 - Dai Declaration', data.daiAge, { x: 0.410, y: 0.175, width: 0.07, height: 0.018 });
+    addPunjabi('p9_daiHusband', 9, 'Dai Decl: Husband Name', 'Page 9 - Dai Declaration', data.daiHusbandName, { x: 0.735, y: 0.175, width: 0.18, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p9_daiVillage', 9, 'Dai Decl: Village', 'Page 9 - Dai Declaration', data.daiVillage, { x: 0.210, y: 0.206, width: 0.38, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p9_childName', 9, 'Dai Decl #1: Child Name', 'Page 9 - Dai Declaration', data.childName, { x: 0.390, y: 0.268, width: 0.20, height: 0.018 }, { maxLines: 1 });
+    addText('p9_dob', 9, 'Dai Decl #1: DOB', 'Page 9 - Dai Declaration', formatDisplayDate(data.childDob), { x: 0.265, y: 0.298, width: 0.14, height: 0.018 }, { source: 'auto-mapped' });
+    addPunjabi('p9_mother', 9, 'Dai Decl #1: Mother Name', 'Page 9 - Dai Declaration', data.childMotherName, { x: 0.550, y: 0.298, width: 0.20, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p9_father', 9, 'Dai Decl #1: Father Name', 'Page 9 - Dai Declaration', data.childFatherName, { x: 0.265, y: 0.328, width: 0.24, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p9_parentsVillage', 9, 'Dai Decl #1: Village', 'Page 9 - Dai Declaration', data.selfDeclPaternalVillage || data.applicantPermanentVillage, { x: 0.630, y: 0.328, width: 0.20, height: 0.018 }, { maxLines: 1 });
 
     // Page 10: Nanke Self-Declaration
-    addPunjabi('p10_declName', 10, 'Nanke Decl: Declarant Name', 'Page 10 - Nanke Declaration', data.nankeDeclarantName, { x: 0.130, y: 0.180, width: 0.33, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p10_declParent', 10, 'Nanke Decl: Father/Husband', 'Page 10 - Nanke Declaration', data.nankeFatherOrHusbandName, { x: 0.585, y: 0.180, width: 0.32, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p10_declAddr', 10, 'Nanke Decl: Address', 'Page 10 - Nanke Declaration', data.nankeAddress, { x: 0.155, y: 0.208, width: 0.72, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p10_mother', 10, 'Nanke Decl #1: Mother Name', 'Page 10 - Nanke Declaration', data.childMotherName, { x: 0.365, y: 0.268, width: 0.26, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p10_father', 10, 'Nanke Decl #1: Father Name', 'Page 10 - Nanke Declaration', data.childFatherName, { x: 0.700, y: 0.268, width: 0.22, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p10_parentsAddr', 10, 'Nanke Decl #1: Parents Address', 'Page 10 - Nanke Declaration', parentsPermVal, { x: 0.210, y: 0.295, width: 0.68, height: 0.018 }, { maxLines: 1 });
-    addText('p10_dob', 10, 'Nanke Decl #1: DOB', 'Page 10 - Nanke Declaration', formatDisplayDate(data.childDob), { x: 0.275, y: 0.322, width: 0.14, height: 0.018 }, { source: 'auto-mapped' });
-    addPunjabi('p10_paternalVillage', 10, 'Nanke Decl #1: Paternal Village', 'Page 10 - Nanke Declaration', data.selfDeclPaternalVillage, { x: 0.535, y: 0.322, width: 0.36, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p10_childName', 10, 'Nanke Decl #1: Child Name', 'Page 10 - Nanke Declaration', data.childName, { x: 0.730, y: 0.350, width: 0.18, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p10_maternalVillage', 10, 'Nanke Decl #4: Maternal Village', 'Page 10 - Nanke Declaration', data.selfDeclMaternalVillage, { x: 0.155, y: 0.482, width: 0.30, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p10_childName2', 10, 'Nanke Decl #5: Child Name', 'Page 10 - Nanke Declaration', data.childName, { x: 0.350, y: 0.578, width: 0.24, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p10_declName', 10, 'Nanke Decl: Declarant Name', 'Page 10 - Nanke Declaration', data.nankeDeclarantName, { x: 0.130, y: 0.172, width: 0.33, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p10_declParent', 10, 'Nanke Decl: Father/Husband', 'Page 10 - Nanke Declaration', data.nankeFatherOrHusbandName, { x: 0.585, y: 0.172, width: 0.32, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p10_declAddr', 10, 'Nanke Decl: Address', 'Page 10 - Nanke Declaration', data.nankeAddress, { x: 0.155, y: 0.200, width: 0.72, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p10_mother', 10, 'Nanke Decl #1: Mother Name', 'Page 10 - Nanke Declaration', data.childMotherName, { x: 0.365, y: 0.260, width: 0.26, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p10_father', 10, 'Nanke Decl #1: Father Name', 'Page 10 - Nanke Declaration', data.childFatherName, { x: 0.700, y: 0.260, width: 0.22, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p10_parentsAddr', 10, 'Nanke Decl #1: Parents Address', 'Page 10 - Nanke Declaration', parentsPermVal, { x: 0.210, y: 0.288, width: 0.68, height: 0.018 }, { maxLines: 1 });
+    addText('p10_dob', 10, 'Nanke Decl #1: DOB', 'Page 10 - Nanke Declaration', formatDisplayDate(data.childDob), { x: 0.275, y: 0.316, width: 0.14, height: 0.018 }, { source: 'auto-mapped' });
+    addPunjabi('p10_paternalVillage', 10, 'Nanke Decl #1: Paternal Village', 'Page 10 - Nanke Declaration', data.selfDeclPaternalVillage, { x: 0.535, y: 0.316, width: 0.36, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p10_childName', 10, 'Nanke Decl #1: Child Name', 'Page 10 - Nanke Declaration', data.childName, { x: 0.730, y: 0.344, width: 0.18, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p10_maternalVillage', 10, 'Nanke Decl #4: Maternal Village', 'Page 10 - Nanke Declaration', data.selfDeclMaternalVillage, { x: 0.155, y: 0.476, width: 0.30, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p10_childName2', 10, 'Nanke Decl #5: Child Name', 'Page 10 - Nanke Declaration', data.childName, { x: 0.350, y: 0.572, width: 0.24, height: 0.018 }, { maxLines: 1 });
 
     // Page 11: DPH-361 Statistical & Legal Birth Report
-    addText('p11_dob', 11, 'DPH-361 #1: DOB', 'Page 11 - DPH-361', formatDisplayDate(data.childDob), { x: 0.155, y: 0.150, width: 0.16, height: 0.018 }, { source: 'auto-mapped', fontSize: 8.5 });
+    addText('p11_dob', 11, 'DPH-361 #1: DOB', 'Page 11 - DPH-361', formatDisplayDate(data.childDob), { x: 0.158, y: 0.146, width: 0.15, height: 0.018 }, { source: 'auto-mapped', fontSize: 8 });
     const genderPa = data.childGender === 'Male' ? 'ਲੜਕਾ' : data.childGender === 'Female' ? 'ਲੜਕੀ' : data.childGender;
-    addPunjabi('p11_gender', 11, 'DPH-361 #2: Gender', 'Page 11 - DPH-361', genderPa, { x: 0.120, y: 0.205, width: 0.12, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
-    addPunjabi('p11_childName', 11, 'DPH-361 #3: Child Name', 'Page 11 - DPH-361', data.childName, { x: 0.155, y: 0.252, width: 0.16, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
-    addPunjabi('p11_father', 11, 'DPH-361 #4a: Father Name', 'Page 11 - DPH-361', data.childFatherName, { x: 0.165, y: 0.304, width: 0.15, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
-    addPunjabi('p11_grandfather', 11, 'DPH-361 #4b: Grandfather Name', 'Page 11 - DPH-361', data.childGrandfatherName, { x: 0.155, y: 0.346, width: 0.16, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
+    addPunjabi('p11_gender', 11, 'DPH-361 #2: Gender', 'Page 11 - DPH-361', genderPa, { x: 0.125, y: 0.200, width: 0.11, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
+    addPunjabi('p11_childName', 11, 'DPH-361 #3: Child Name', 'Page 11 - DPH-361', data.childName, { x: 0.158, y: 0.248, width: 0.15, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
+    addPunjabi('p11_father', 11, 'DPH-361 #4a: Father Name', 'Page 11 - DPH-361', data.childFatherName, { x: 0.168, y: 0.300, width: 0.14, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
+    addPunjabi('p11_grandfather', 11, 'DPH-361 #4b: Grandfather Name', 'Page 11 - DPH-361', data.childGrandfatherName, { x: 0.158, y: 0.342, width: 0.15, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
     const motherWithAge = [data.childMotherName, data.motherAgeAtBirth].filter(Boolean).join(', ');
-    addPunjabi('p11_mother', 11, 'DPH-361 #5: Mother Name & Age', 'Page 11 - DPH-361', motherWithAge, { x: 0.195, y: 0.375, width: 0.13, height: 0.018 }, { maxLines: 1, fontSize: 8 });
-    addPunjabi('p11_birthplace', 11, 'DPH-361 #6.1: Institution/Place', 'Page 11 - DPH-361', data.institutionNameAndAddress, { x: 0.195, y: 0.455, width: 0.13, height: 0.024 }, { maxLines: 2, fontSize: 7.5 });
-    addPunjabi('p11_homeAddr', 11, 'DPH-361 #6.2: Home Address', 'Page 11 - DPH-361', data.homeOrOtherBirthAddress, { x: 0.145, y: 0.505, width: 0.18, height: 0.022 }, { maxLines: 2, fontSize: 7.5 });
-    addText('p11_birthOrder', 11, 'DPH-361 #6.3: Birth Order', 'Page 11 - DPH-361', data.birthOrder, { x: 0.220, y: 0.545, width: 0.08, height: 0.016 }, { source: 'auto-mapped', fontSize: 8.5 });
-    addPunjabi('p11_parentsBirth', 11, 'DPH-361 #7a: Address at Birth', 'Page 11 - DPH-361', data.parentsAddressAtBirth, { x: 0.245, y: 0.576, width: 0.08, height: 0.024 }, { maxLines: 2, fontSize: 7 });
-    addPunjabi('p11_parentsPerm', 11, 'DPH-361 #7b: Permanent Address', 'Page 11 - DPH-361', parentsPermVal, { x: 0.205, y: 0.628, width: 0.12, height: 0.024 }, { maxLines: 2, fontSize: 7.5 });
-    addPunjabi('p11_infName', 11, 'DPH-361 #8: Informant Name', 'Page 11 - DPH-361', infNameVal, { x: 0.175, y: 0.672, width: 0.14, height: 0.016 }, { maxLines: 1, fontSize: 8 });
-    addPunjabi('p11_infAddr', 11, 'DPH-361 #8: Informant Address', 'Page 11 - DPH-361', infAddrVal, { x: 0.105, y: 0.695, width: 0.21, height: 0.022 }, { maxLines: 2, fontSize: 7.5 });
-    addText('p11_date', 11, 'DPH-361 Date', 'Page 11 - DPH-361', formatDisplayDate(data.declarationDate), { x: 0.085, y: 0.808, width: 0.10, height: 0.016 }, { source: 'auto-mapped', fontSize: 8 });
+    addPunjabi('p11_mother', 11, 'DPH-361 #5: Mother Name & Age', 'Page 11 - DPH-361', motherWithAge, { x: 0.198, y: 0.372, width: 0.12, height: 0.018 }, { maxLines: 1, fontSize: 8 });
+    addPunjabi('p11_birthplace', 11, 'DPH-361 #6.1: Institution/Place', 'Page 11 - DPH-361', data.institutionNameAndAddress, { x: 0.198, y: 0.452, width: 0.12, height: 0.022 }, { maxLines: 2, fontSize: 7.5 });
+    addPunjabi('p11_homeAddr', 11, 'DPH-361 #6.2: Home Address', 'Page 11 - DPH-361', data.homeOrOtherBirthAddress, { x: 0.148, y: 0.502, width: 0.17, height: 0.020 }, { maxLines: 2, fontSize: 7.5 });
+    addText('p11_birthOrder', 11, 'DPH-361 #6.3: Birth Order', 'Page 11 - DPH-361', data.birthOrder, { x: 0.222, y: 0.542, width: 0.08, height: 0.016 }, { source: 'auto-mapped', fontSize: 8.5 });
+    addPunjabi('p11_parentsBirth', 11, 'DPH-361 #7a: Address at Birth', 'Page 11 - DPH-361', data.parentsAddressAtBirth, { x: 0.248, y: 0.574, width: 0.08, height: 0.022 }, { maxLines: 2, fontSize: 7 });
+    addPunjabi('p11_parentsPerm', 11, 'DPH-361 #7b: Permanent Address', 'Page 11 - DPH-361', parentsPermVal, { x: 0.208, y: 0.626, width: 0.12, height: 0.022 }, { maxLines: 2, fontSize: 7.5 });
+    addPunjabi('p11_infName', 11, 'DPH-361 #8: Informant Name', 'Page 11 - DPH-361', infNameVal, { x: 0.178, y: 0.670, width: 0.14, height: 0.016 }, { maxLines: 1, fontSize: 8 });
+    addPunjabi('p11_infAddr', 11, 'DPH-361 #8: Informant Address', 'Page 11 - DPH-361', infAddrVal, { x: 0.108, y: 0.695, width: 0.21, height: 0.022 }, { maxLines: 2, fontSize: 7.5 });
+    addText('p11_date', 11, 'DPH-361 Date', 'Page 11 - DPH-361', formatDisplayDate(data.declarationDate), { x: 0.088, y: 0.806, width: 0.10, height: 0.016 }, { source: 'auto-mapped', fontSize: 8 });
 
     addPunjabi('p11_resPlace', 11, 'DPH-361 #9a: Mother Residence', 'Page 11 - DPH-361', data.applicantPermanentVillage || data.registrationDistrict, { x: 0.450, y: 0.250, width: 0.15, height: 0.018 }, { maxLines: 1, fontSize: 8 });
     addPunjabi('p11_resDist', 11, 'DPH-361 #9c: District', 'Page 11 - DPH-361', data.registrationDistrict, { x: 0.460, y: 0.340, width: 0.14, height: 0.018 }, { maxLines: 1, fontSize: 8 });
@@ -656,8 +656,8 @@ export function buildMappedPdfFields(
     addText('p11_motherMarriageAge', 11, 'DPH-361 #15: Mother Age at Marriage', 'Page 11 - DPH-361', data.motherAgeAtMarriage, { x: 0.840, y: 0.252, width: 0.08, height: 0.016 }, { fontSize: 8.5 });
     addText('p11_motherBirthAge', 11, 'DPH-361 #16: Mother Age at Birth', 'Page 11 - DPH-361', data.motherAgeAtBirth, { x: 0.840, y: 0.318, width: 0.08, height: 0.016 }, { source: 'auto-mapped', fontSize: 8.5 });
     addText('p11_totalLive', 11, 'DPH-361 #17: Total Live Children', 'Page 11 - DPH-361', data.selfDeclTotalLiveChildren, { x: 0.750, y: 0.382, width: 0.10, height: 0.016 }, { source: 'auto-mapped', fontSize: 8.5 });
-    addText('p11_weight', 11, 'DPH-361 #20: Birth Weight (kg)', 'Page 11 - DPH-361', data.birthWeightKg, { x: 0.840, y: 0.735, width: 0.08, height: 0.016 }, { fontSize: 8.5 });
-    addText('p11_pregWeeks', 11, 'DPH-361 #21: Pregnancy Weeks', 'Page 11 - DPH-361', data.pregnancyDurationWeeks, { x: 0.825, y: 0.775, width: 0.09, height: 0.016 }, { fontSize: 8.5 });
+    addText('p11_weight', 11, 'DPH-361 #20: Birth Weight (kg)', 'Page 11 - DPH-361', data.birthWeightKg, { x: 0.842, y: 0.732, width: 0.08, height: 0.018 }, { fontSize: 8.5 });
+    addText('p11_pregWeeks', 11, 'DPH-361 #21: Pregnancy Weeks', 'Page 11 - DPH-361', data.pregnancyDurationWeeks, { x: 0.828, y: 0.772, width: 0.09, height: 0.018 }, { fontSize: 8.5 });
   }
 
   return fields;
