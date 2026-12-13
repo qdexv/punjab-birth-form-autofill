@@ -8,12 +8,15 @@ import {
   Trash2,
   Sparkles,
   UserCheck,
+  ImagePlus,
+  X,
 } from 'lucide-react';
 import type {
   BirthFormData,
   FieldValueSource,
   MappedPdfField,
   PdfAnalysisResult,
+  UploadedPhotos,
 } from '../types/form';
 import { buildMappedPdfFields, validateMandatoryFields } from '../utils/formMapper';
 import { buildIssuancePdfFields, validateIssuanceMandatoryFields } from '../utils/issuanceFormMapper';
@@ -29,6 +32,8 @@ interface StepReviewAndDownloadProps {
   onOverrideField: (fieldId: string, newValue: string) => void;
   onBack: () => void;
   onClearSession: () => void;
+  photos: UploadedPhotos;
+  onPhotosChange: (photos: UploadedPhotos) => void;
 }
 
 const SOURCE_BADGE: Record<FieldValueSource, { label: string; cls: string }> = {
@@ -48,9 +53,12 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
   onOverrideField,
   onBack,
   onClearSession,
+  photos,
+  onPhotosChange,
 }) => {
   const [selectedPage, setSelectedPage] = useState<number>(1);
   const [confirmed, setConfirmed] = useState(false);
+  const [boldText, setBoldText] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [downloadedOnce, setDownloadedOnce] = useState(false);
@@ -264,7 +272,10 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
     setIsGenerating(true);
     setDownloadError(null);
     try {
-      const filledBytes = await generateFilledPdf(originalPdfBytes, mappedFields, analysis);
+      const filledBytes = await generateFilledPdf(originalPdfBytes, mappedFields, analysis, {
+        boldText,
+        photos,
+      });
       const blob = new Blob([filledBytes as BlobPart], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -503,6 +514,87 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
           ) : (
             <div className="p-8 text-center text-xs text-slate-500">No page preview available.</div>
           )}
+        </div>
+      </div>
+
+      {/* Optional Photos & Bold Font Controls */}
+      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div className="text-xs font-semibold text-slate-800 flex items-center gap-2">
+            <ImagePlus className="w-4 h-4 text-indigo-600" />
+            Optional Photos &amp; Font Style (kept local in browser)
+          </div>
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={boldText}
+              onChange={(e) => setBoldText(e.target.checked)}
+              className="rounded border-slate-300 text-indigo-600"
+            />
+            Bold Text in PDF (English &amp; ਪੰਜਾਬੀ)
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          {(
+            [
+              ['applicantPhotoDataUrl', 'Applicant Photo (Pages 1, 5, 6)'],
+              ['beneficiaryPhotoDataUrl', 'Beneficiary / Child Photo (Pages 1, 5)'],
+              ...(analysis.formType === 'delayed-birth-11p'
+                ? ([['daiPhotoDataUrl', 'Dai Photo (Page 9)']] as const)
+                : []),
+            ] as Array<[keyof UploadedPhotos, string]>
+          ).map(([key, label]) => {
+            const val = photos[key];
+            return (
+              <div
+                key={key}
+                className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  {val && (
+                    <img
+                      src={val}
+                      alt={label}
+                      className="w-8 h-10 object-cover rounded border border-slate-300 shrink-0"
+                    />
+                  )}
+                  <div className="truncate">
+                    <div className="font-medium text-slate-800 truncate">{label}</div>
+                    <label className="text-[11px] text-indigo-600 hover:underline cursor-pointer">
+                      {val ? 'Change photo' : 'Upload JPG / PNG'}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/jpg"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            if (typeof reader.result === 'string') {
+                              onPhotosChange({ ...photos, [key]: reader.result });
+                            }
+                          };
+                          reader.readAsDataURL(f);
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
+                {val && (
+                  <button
+                    type="button"
+                    onClick={() => onPhotosChange({ ...photos, [key]: undefined })}
+                    className="p-1 text-slate-500 hover:text-red-600 cursor-pointer"
+                    title="Remove photo"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 

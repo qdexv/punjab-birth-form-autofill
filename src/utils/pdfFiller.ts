@@ -1,6 +1,6 @@
 import fontkit from '@pdf-lib/fontkit';
-import { PDFDocument, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
-import type { MappedPdfField, PdfAnalysisResult } from '../types/form';
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import type { FormType, MappedPdfField, PdfAnalysisResult, UploadedPhotos } from '../types/form';
 
 let cachedEnglishFontBytes: ArrayBuffer | null = null;
 let fontLoadPromise: Promise<void> | null = null;
@@ -19,6 +19,7 @@ async function ensureFontsLoaded(): Promise<ArrayBuffer> {
     fontLoadPromise = Promise.all([
       document.fonts.load('400 14px "Noto Sans Gurmukhi"'),
       document.fonts.load('500 14px "Noto Sans Gurmukhi"'),
+      document.fonts.load('600 14px "Noto Sans Gurmukhi"'),
       document.fonts.ready,
     ]).then(() => undefined);
   }
@@ -112,9 +113,11 @@ async function drawPunjabiField(
   boxW: number,
   boxH: number,
   baseFontSize: number,
-  maxLines: number
+  maxLines: number,
+  boldText: boolean
 ) {
   const scale = 6; // Ultra-sharp high-DPI rendering for crisp Gurmukhi output
+  const weight = boldText ? 600 : 500;
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(20, Math.ceil(boxW * scale));
   canvas.height = Math.max(20, Math.ceil(boxH * scale));
@@ -126,7 +129,7 @@ async function drawPunjabiField(
   let lines: string[] = [];
 
   while (fontSize >= minFontSize) {
-    ctx.font = `500 ${fontSize * scale}px "Noto Sans Gurmukhi", "Noto Sans", sans-serif`;
+    ctx.font = `${weight} ${fontSize * scale}px "Noto Sans Gurmukhi", "Noto Sans", sans-serif`;
     lines = wrapTextLines(text, (boxW - 4) * scale, (s) => ctx.measureText(s).width);
     const lineHeight = fontSize * 1.25;
     if (lines.length <= maxLines && lines.length * lineHeight <= boxH + 4) {
@@ -140,7 +143,7 @@ async function drawPunjabiField(
   }
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.font = `500 ${fontSize * scale}px "Noto Sans Gurmukhi", "Noto Sans", sans-serif`;
+  ctx.font = `${weight} ${fontSize * scale}px "Noto Sans Gurmukhi", "Noto Sans", sans-serif`;
   ctx.fillStyle = '#0a1124';
   ctx.textBaseline = 'alphabetic';
 
@@ -183,19 +186,105 @@ function drawCheckmark(page: PDFPage, x: number, topY: number, boxW: number, box
   });
 }
 
+async function embedPhotoInBox(
+  pdfDoc: PDFDocument,
+  page: PDFPage,
+  dataUrl: string,
+  box: { x: number; y: number; width: number; height: number }
+) {
+  const bytes = await fetch(dataUrl).then((r) => r.arrayBuffer());
+  const isPng = dataUrl.startsWith('data:image/png');
+  const img = isPng ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
+
+  const pageW = page.getWidth();
+  const pageH = page.getHeight();
+  const maxW = box.width * pageW;
+  const maxH = box.height * pageH;
+
+  const scale = Math.min(maxW / img.width, maxH / img.height);
+  const drawW = img.width * scale;
+  const drawH = img.height * scale;
+  const x = box.x * pageW + (maxW - drawW) / 2;
+  const y = pageH - box.y * pageH - maxH + (maxH - drawH) / 2;
+
+  page.drawImage(img, { x, y, width: drawW, height: drawH });
+}
+
 export async function generateFilledPdf(
   originalPdfBytes: ArrayBuffer,
   mappedFields: MappedPdfField[],
-  analysis?: PdfAnalysisResult | null
+  analysis?: PdfAnalysisResult | null,
+  options?: { boldText?: boolean; photos?: UploadedPhotos }
 ): Promise<Uint8Array> {
   const englishFontBytes = await ensureFontsLoaded();
+  const boldText = options?.boldText ?? true;
 
   // Load a copy so originalPdfBytes remains untouched
   const pdfDoc = await PDFDocument.load(originalPdfBytes.slice(0));
   pdfDoc.registerFontkit(fontkit);
-  const englishFont = await pdfDoc.embedFont(englishFontBytes);
+  const englishFont = boldText
+    ? await pdfDoc.embedFont(StandardFonts.HelveticaBold)
+    : await pdfDoc.embedFont(englishFontBytes);
 
   const pages = pdfDoc.getPages();
+  const formType: FormType = analysis?.formType ?? 'delayed-birth-7p';
+
+  // Optional user-uploaded photos
+  const photos = options?.photos;
+  if (photos?.applicantPhotoDataUrl) {
+    if (pages[0]) {
+      const box =
+        formType === 'issuance-nac-3p'
+          ? { x: 0.785, y: 0.268, width: 0.150, height: 0.125 }
+          : { x: 0.800, y: 0.285, width: 0.140, height: 0.120 };
+      await embedPhotoInBox(pdfDoc, pages[0], photos.applicantPhotoDataUrl, box);
+    }
+    if (formType !== 'issuance-nac-3p') {
+      if (pages[4]) {
+        await embedPhotoInBox(pdfDoc, pages[4], photos.applicantPhotoDataUrl, {
+          x: 0.045,
+          y: 0.072,
+          width: 0.165,
+          height: 0.120,
+        });
+      }
+      if (pages[5]) {
+        await embedPhotoInBox(pdfDoc, pages[5], photos.applicantPhotoDataUrl, {
+          x: 0.765,
+          y: 0.118,
+          width: 0.165,
+          height: 0.110,
+        });
+      }
+    }
+  }
+
+  if (photos?.beneficiaryPhotoDataUrl) {
+    if (pages[0]) {
+      const box =
+        formType === 'issuance-nac-3p'
+          ? { x: 0.755, y: 0.708, width: 0.185, height: 0.175 }
+          : { x: 0.775, y: 0.775, width: 0.165, height: 0.115 };
+      await embedPhotoInBox(pdfDoc, pages[0], photos.beneficiaryPhotoDataUrl, box);
+    }
+    if (formType !== 'issuance-nac-3p' && pages[4]) {
+      await embedPhotoInBox(pdfDoc, pages[4], photos.beneficiaryPhotoDataUrl, {
+        x: 0.770,
+        y: 0.072,
+        width: 0.165,
+        height: 0.120,
+      });
+    }
+  }
+
+  if (photos?.daiPhotoDataUrl && formType === 'delayed-birth-11p' && pages[8]) {
+    await embedPhotoInBox(pdfDoc, pages[8], photos.daiPhotoDataUrl, {
+      x: 0.690,
+      y: 0.045,
+      width: 0.115,
+      height: 0.090,
+    });
+  }
 
   for (const field of mappedFields) {
     const pageIndex = field.page - 1;
@@ -233,7 +322,8 @@ export async function generateFilledPdf(
         boxW,
         boxH,
         field.fontSize ?? 9.5,
-        field.maxLines ?? 2
+        field.maxLines ?? 2,
+        boldText
       );
     } else {
       drawEnglishField(

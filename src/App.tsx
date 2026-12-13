@@ -3,7 +3,7 @@ import { FileCheck2, Shield } from 'lucide-react';
 import { StepFormWizard } from './components/StepFormWizard';
 import { StepReviewAndDownload } from './components/StepReviewAndDownload';
 import { StepUpload } from './components/StepUpload';
-import type { BirthFormData, PdfAnalysisResult } from './types/form';
+import type { BirthFormData, PdfAnalysisResult, UploadedPhotos } from './types/form';
 import { createInitialFormData } from './utils/formMapper';
 import { analyzePdfFile, type AnalyzeProgress } from './utils/pdfAnalyzer';
 
@@ -19,6 +19,7 @@ export function App() {
   const [formData, setFormData] = useState<BirthFormData>(() => createInitialFormData());
   const [punjabiOverrides, setPunjabiOverrides] = useState<Record<string, string>>({});
   const [aiTranslatedFields, setAiTranslatedFields] = useState<Record<string, string>>({});
+  const [photos, setPhotos] = useState<UploadedPhotos>({});
 
   const handleFileSelected = async (file: File) => {
     setUploadError(null);
@@ -44,6 +45,7 @@ export function App() {
     setFormData(createInitialFormData());
     setPunjabiOverrides({});
     setAiTranslatedFields({});
+    setPhotos({});
     setStep(1);
   };
 
@@ -151,6 +153,8 @@ export function App() {
             }
             onBack={() => setStep(2)}
             onClearSession={handleClearSession}
+            photos={photos}
+            onPhotosChange={setPhotos}
           />
         )}
       </main>

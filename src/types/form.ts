@@ -196,6 +196,12 @@ export interface MissingFieldWarning {
   page: number;
 }
 
+export interface UploadedPhotos {
+  applicantPhotoDataUrl?: string;
+  beneficiaryPhotoDataUrl?: string;
+  daiPhotoDataUrl?: string;
+}
+
 export interface PageAnalysis {
   pageNumber: number;
   width: number;
