@@ -57,6 +57,7 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
   onPhotosChange,
 }) => {
   const [selectedPage, setSelectedPage] = useState<number>(1);
+  const [fieldSearch, setFieldSearch] = useState('');
   const [confirmed, setConfirmed] = useState(false);
   const [boldText, setBoldText] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -71,6 +72,9 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
 
   const EN_TO_PA_PAIR: Record<string, string> = {
     p1_childName_en: 'p1_childName_pa',
+    p2_childMother: 'p2_childMother_pa',
+    p2_childFather: 'p2_childFather_pa',
+    p2_grandFather: 'p2_grandFather_pa',
     p2_parentsAddrBirth_en: 'p2_parentsAddrBirth_pa',
     p2_parentsAddrPerm_en: 'p2_parentsAddrPerm_pa',
     p2_instAddr_en: 'p2_instAddr_pa',
@@ -132,6 +136,9 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
           ]
         : [
             { id: 'p1_childName_pa', text: englishOverrides['p1_childName_en'] ?? formData.childName },
+            { id: 'p2_childMother_pa', text: englishOverrides['p2_childMother'] ?? formData.childMotherName },
+            { id: 'p2_childFather_pa', text: englishOverrides['p2_childFather'] ?? formData.childFatherName },
+            { id: 'p2_grandFather_pa', text: englishOverrides['p2_grandFather'] ?? formData.childGrandfatherName },
             { id: 'p2_parentsAddrBirth_pa', text: englishOverrides['p2_parentsAddrBirth_en'] ?? formData.parentsAddressAtBirth },
             {
               id: 'p2_parentsAddrPerm_pa',
@@ -266,6 +273,17 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
     [mappedFields, selectedPage]
   );
 
+  const visibleEditorFields = useMemo(() => {
+    const q = fieldSearch.trim().toLowerCase();
+    if (!q) return pageFields;
+    return mappedFields.filter(
+      (f) =>
+        f.label.toLowerCase().includes(q) ||
+        f.value.toLowerCase().includes(q) ||
+        `page ${f.page}`.includes(q)
+    );
+  }, [fieldSearch, pageFields, mappedFields]);
+
   const currentPageAnalysis = analysis.pages[selectedPage - 1];
 
   const handleDownload = async () => {
@@ -355,7 +373,7 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
           </div>
 
           {/* Page Selector Pills */}
-          <div className="flex flex-wrap gap-1.5 mb-3">
+          <div className="flex flex-wrap gap-1.5 mb-2">
             {Array.from({ length: analysis.pageCount }, (_, i) => i + 1).map((p) => (
               <button
                 key={p}
@@ -372,8 +390,16 @@ export const StepReviewAndDownload: React.FC<StepReviewAndDownloadProps> = ({
             ))}
           </div>
 
+          <input
+            type="text"
+            value={fieldSearch}
+            onChange={(e) => setFieldSearch(e.target.value)}
+            placeholder="Search any English or ਪੰਜਾਬੀ field across all pages to edit..."
+            className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 mb-3 focus:bg-white focus:border-indigo-500 focus:outline-none"
+          />
+
           <div className="overflow-y-auto space-y-2.5 pr-1 flex-1">
-            {pageFields.map((field) => {
+            {visibleEditorFields.map((field) => {
               const badge = SOURCE_BADGE[field.source];
               return (
                 <div

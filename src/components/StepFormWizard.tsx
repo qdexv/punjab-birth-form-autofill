@@ -1346,6 +1346,84 @@ export const StepFormWizard: React.FC<StepFormWizardProps> = ({
                     />
                   </div>
                 </div>
+
+                {/* Sibling rows for Item 8 on Page 6 */}
+                <div className="space-y-2 pt-2 border-t border-slate-100">
+                  <div className="flex items-center justify-between">
+                    <label className={labelCls}>
+                      8. Live Children in Family (up to 3 rows on Page 6)
+                    </label>
+                    {data.selfDeclSiblings.length < 3 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          update('selfDeclSiblings', [
+                            ...data.selfDeclSiblings,
+                            {
+                              birthOrder: String(data.selfDeclSiblings.length + 1),
+                              name: '',
+                              gender: '',
+                              dob: '',
+                            },
+                          ])
+                        }
+                        className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" /> Add Child Row
+                      </button>
+                    )}
+                  </div>
+                  {data.selfDeclSiblings.map((sib, idx) => (
+                    <div
+                      key={idx}
+                      className="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200"
+                    >
+                      <input
+                        className={inputCls}
+                        value={sib.birthOrder}
+                        onChange={(e) => {
+                          const next = [...data.selfDeclSiblings];
+                          next[idx] = { ...sib, birthOrder: e.target.value };
+                          update('selfDeclSiblings', next);
+                        }}
+                        placeholder="Order (1, 2...)"
+                      />
+                      <input
+                        className={inputCls}
+                        value={sib.name}
+                        onChange={(e) => {
+                          const next = [...data.selfDeclSiblings];
+                          next[idx] = { ...sib, name: e.target.value };
+                          update('selfDeclSiblings', next);
+                        }}
+                        placeholder="Child Name"
+                      />
+                      <select
+                        className={inputCls}
+                        value={sib.gender}
+                        onChange={(e) => {
+                          const next = [...data.selfDeclSiblings];
+                          next[idx] = { ...sib, gender: e.target.value as Gender };
+                          update('selfDeclSiblings', next);
+                        }}
+                      >
+                        <option value="">Gender</option>
+                        <option value="Male">Male (ਲੜਕਾ)</option>
+                        <option value="Female">Female (ਲੜਕੀ)</option>
+                      </select>
+                      <input
+                        type="date"
+                        className={inputCls}
+                        value={sib.dob}
+                        onChange={(e) => {
+                          const next = [...data.selfDeclSiblings];
+                          next[idx] = { ...sib, dob: e.target.value };
+                          update('selfDeclSiblings', next);
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
