@@ -576,14 +576,14 @@ export function buildMappedPdfFields(
     }
 
     // Item 4 (Paternal & Maternal Villages)
-    addPunjabi('p6_i4_patVillage', 6, 'Self-Decl #4: Paternal Village', 'Self-Declaration', patVillage, { x: 0.435, y: 0.525, width: 0.18, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
-    addPunjabi('p6_i4_patTehDist', 6, 'Self-Decl #4: Paternal Tehsil/District', 'Self-Declaration', patTehDist, { x: 0.120, y: 0.555, width: 0.25, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
-    addPunjabi('p6_i4_matVillage', 6, 'Self-Decl #4: Maternal Village', 'Self-Declaration', matVillage, { x: 0.575, y: 0.555, width: 0.21, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
-    addPunjabi('p6_i4_matTehDist', 6, 'Self-Decl #4: Maternal Tehsil/District', 'Self-Declaration', matTehDist, { x: 0.065, y: 0.585, width: 0.18, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
+    addPunjabi('p6_i4_patVillage', 6, 'Self-Decl #4: Paternal Village', 'Self-Declaration', patVillage, { x: 0.475, y: 0.522, width: 0.18, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
+    addPunjabi('p6_i4_patTehDist', 6, 'Self-Decl #4: Paternal Tehsil/District', 'Self-Declaration', patTehDist, { x: 0.155, y: 0.552, width: 0.25, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
+    addPunjabi('p6_i4_matVillage', 6, 'Self-Decl #4: Maternal Village', 'Self-Declaration', matVillage, { x: 0.635, y: 0.552, width: 0.20, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
+    addPunjabi('p6_i4_matTehDist', 6, 'Self-Decl #4: Maternal Tehsil/District', 'Self-Declaration', matTehDist, { x: 0.115, y: 0.582, width: 0.18, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
 
     // Item 8 (Total live children + up to 3 rows; auto-populate row 1 with beneficiary if empty)
     const totalLive = data.selfDeclTotalLiveChildren || (data.childName.trim() ? '1' : '');
-    addText('p6_i8_total', 6, 'Self-Decl #8: Total Live Children', 'Self-Declaration', totalLive, { x: 0.295, y: 0.765, width: 0.12, height: 0.018 }, { source: data.selfDeclTotalLiveChildren ? 'user' : 'auto-mapped', fontSize: 9 });
+    addText('p6_i8_total', 6, 'Self-Decl #8: Total Live Children', 'Self-Declaration', totalLive, { x: 0.340, y: 0.718, width: 0.12, height: 0.018 }, { source: data.selfDeclTotalLiveChildren ? 'user' : 'auto-mapped', fontSize: 9 });
     const effectiveSiblings =
       data.selfDeclSiblings.some((s) => s.name.trim() || s.dob.trim())
         ? data.selfDeclSiblings
@@ -594,7 +594,7 @@ export function buildMappedPdfFields(
     effectiveSiblings.slice(0, 3).forEach((sib, idx) => {
       const y = sibRowYs[idx];
       if (!sib.name.trim() && !sib.dob.trim()) return;
-      addText(`p6_sib_${idx + 1}_order`, 6, `Sibling #${idx + 1} Order`, 'Self-Declaration', sib.birthOrder, { x: 0.075, y, width: 0.08, height: 0.018 }, { fontSize: 8.5 });
+      addText(`p6_sib_${idx + 1}_order`, 6, `Sibling #${idx + 1} Order`, 'Self-Declaration', sib.birthOrder, { x: 0.105, y, width: 0.08, height: 0.018 }, { fontSize: 8.5 });
       addPunjabi(`p6_sib_${idx + 1}_name`, 6, `Sibling #${idx + 1} Name`, 'Self-Declaration', sib.name, { x: 0.210, y, width: 0.20, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
       const sibGenderPa = sib.gender === 'Male' ? 'ਲੜਕਾ' : sib.gender === 'Female' ? 'ਲੜਕੀ' : sib.gender;
       addPunjabi(`p6_sib_${idx + 1}_gender`, 6, `Sibling #${idx + 1} Gender`, 'Self-Declaration', sibGenderPa, { x: 0.440, y, width: 0.15, height: 0.018 }, { maxLines: 1, fontSize: 8.5 });
@@ -610,13 +610,13 @@ export function buildMappedPdfFields(
   // ==================== PAGES 8–11 (11-Page Annexures) ====================
   if (includeAnnexures) {
     // Page 8: Dai Certificate
-    addPunjabi('p8_childName', 8, 'Dai Cert: Child Name', 'Page 8 - Dai Certificate', data.childName, { x: 0.455, y: 0.150, width: 0.27, height: 0.020 }, { maxLines: 1 });
-    addText('p8_dob', 8, 'Dai Cert: DOB', 'Page 8 - Dai Certificate', formatDisplayDate(data.childDob), { x: 0.105, y: 0.184, width: 0.18, height: 0.020 }, { source: 'auto-mapped' });
-    addPunjabi('p8_mother', 8, 'Dai Cert: Mother Name', 'Page 8 - Dai Certificate', data.childMotherName, { x: 0.430, y: 0.184, width: 0.46, height: 0.020 }, { maxLines: 1 });
-    addPunjabi('p8_father', 8, 'Dai Cert: Father Name', 'Page 8 - Dai Certificate', data.childFatherName, { x: 0.105, y: 0.220, width: 0.32, height: 0.020 }, { maxLines: 1 });
-    addPunjabi('p8_daiName', 8, 'Dai Cert (Tasdeek): Dai Name', 'Page 8 - Dai Certificate', data.selfDeclDaiName, { x: 0.495, y: 0.574, width: 0.24, height: 0.020 }, { maxLines: 1 });
-    addPunjabi('p8_daiHusband', 8, 'Dai Cert (Tasdeek): Husband Name', 'Page 8 - Dai Certificate', data.daiHusbandName, { x: 0.105, y: 0.610, width: 0.19, height: 0.020 }, { maxLines: 1 });
-    addPunjabi('p8_daiVillage', 8, 'Dai Cert (Tasdeek): Village', 'Page 8 - Dai Certificate', data.daiVillage, { x: 0.410, y: 0.610, width: 0.46, height: 0.020 }, { maxLines: 1 });
+    addPunjabi('p8_childName', 8, 'Dai Cert: Child Name', 'Page 8 - Dai Certificate', data.childName, { x: 0.525, y: 0.158, width: 0.24, height: 0.020 }, { maxLines: 1 });
+    addText('p8_dob', 8, 'Dai Cert: DOB', 'Page 8 - Dai Certificate', formatDisplayDate(data.childDob), { x: 0.105, y: 0.194, width: 0.18, height: 0.020 }, { source: 'auto-mapped' });
+    addPunjabi('p8_mother', 8, 'Dai Cert: Mother Name', 'Page 8 - Dai Certificate', data.childMotherName, { x: 0.485, y: 0.194, width: 0.40, height: 0.020 }, { maxLines: 1 });
+    addPunjabi('p8_father', 8, 'Dai Cert: Father Name', 'Page 8 - Dai Certificate', data.childFatherName, { x: 0.105, y: 0.230, width: 0.32, height: 0.020 }, { maxLines: 1 });
+    addPunjabi('p8_daiName', 8, 'Dai Cert (Tasdeek): Dai Name', 'Page 8 - Dai Certificate', data.selfDeclDaiName, { x: 0.530, y: 0.580, width: 0.22, height: 0.020 }, { maxLines: 1 });
+    addPunjabi('p8_daiHusband', 8, 'Dai Cert (Tasdeek): Husband Name', 'Page 8 - Dai Certificate', data.daiHusbandName, { x: 0.105, y: 0.616, width: 0.19, height: 0.020 }, { maxLines: 1 });
+    addPunjabi('p8_daiVillage', 8, 'Dai Cert (Tasdeek): Village', 'Page 8 - Dai Certificate', data.daiVillage, { x: 0.455, y: 0.616, width: 0.42, height: 0.020 }, { maxLines: 1 });
 
     // Page 9: Dai Self-Declaration
     addPunjabi('p9_daiName', 9, 'Dai Decl: Dai Name', 'Page 9 - Dai Declaration', data.selfDeclDaiName, { x: 0.145, y: 0.171, width: 0.20, height: 0.018 }, { maxLines: 1 });
@@ -633,14 +633,14 @@ export function buildMappedPdfFields(
     addPunjabi('p10_declName', 10, 'Nanke Decl: Declarant Name', 'Page 10 - Nanke Declaration', data.nankeDeclarantName, { x: 0.130, y: 0.158, width: 0.33, height: 0.018 }, { maxLines: 1 });
     addPunjabi('p10_declParent', 10, 'Nanke Decl: Father/Husband', 'Page 10 - Nanke Declaration', data.nankeFatherOrHusbandName, { x: 0.615, y: 0.158, width: 0.30, height: 0.018 }, { maxLines: 1 });
     addPunjabi('p10_declAddr', 10, 'Nanke Decl: Address', 'Page 10 - Nanke Declaration', data.nankeAddress, { x: 0.155, y: 0.186, width: 0.72, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p10_mother', 10, 'Nanke Decl #1: Mother Name', 'Page 10 - Nanke Declaration', data.childMotherName, { x: 0.405, y: 0.256, width: 0.22, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p10_father', 10, 'Nanke Decl #1: Father Name', 'Page 10 - Nanke Declaration', data.childFatherName, { x: 0.700, y: 0.256, width: 0.22, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p10_parentsAddr', 10, 'Nanke Decl #1: Parents Address', 'Page 10 - Nanke Declaration', parentsPermVal, { x: 0.210, y: 0.282, width: 0.68, height: 0.018 }, { maxLines: 1 });
-    addText('p10_dob', 10, 'Nanke Decl #1: DOB', 'Page 10 - Nanke Declaration', formatDisplayDate(data.childDob), { x: 0.315, y: 0.308, width: 0.14, height: 0.018 }, { source: 'auto-mapped' });
-    addPunjabi('p10_paternalVillage', 10, 'Nanke Decl #1: Paternal Village', 'Page 10 - Nanke Declaration', patVillage, { x: 0.635, y: 0.308, width: 0.26, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p10_childName', 10, 'Nanke Decl #1: Child Name', 'Page 10 - Nanke Declaration', data.childName, { x: 0.735, y: 0.340, width: 0.18, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p10_maternalVillage', 10, 'Nanke Decl #4: Maternal Village', 'Page 10 - Nanke Declaration', matVillage, { x: 0.155, y: 0.460, width: 0.30, height: 0.018 }, { maxLines: 1 });
-    addPunjabi('p10_childName2', 10, 'Nanke Decl #5: Child Name', 'Page 10 - Nanke Declaration', data.childName, { x: 0.350, y: 0.532, width: 0.24, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p10_mother', 10, 'Nanke Decl #1: Mother Name', 'Page 10 - Nanke Declaration', data.childMotherName, { x: 0.440, y: 0.252, width: 0.20, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p10_father', 10, 'Nanke Decl #1: Father Name', 'Page 10 - Nanke Declaration', data.childFatherName, { x: 0.720, y: 0.252, width: 0.20, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p10_parentsAddr', 10, 'Nanke Decl #1: Parents Address', 'Page 10 - Nanke Declaration', parentsPermVal, { x: 0.210, y: 0.278, width: 0.68, height: 0.018 }, { maxLines: 1 });
+    addText('p10_dob', 10, 'Nanke Decl #1: DOB', 'Page 10 - Nanke Declaration', formatDisplayDate(data.childDob), { x: 0.315, y: 0.304, width: 0.14, height: 0.018 }, { source: 'auto-mapped' });
+    addPunjabi('p10_paternalVillage', 10, 'Nanke Decl #1: Paternal Village', 'Page 10 - Nanke Declaration', patVillage, { x: 0.675, y: 0.304, width: 0.22, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p10_childName', 10, 'Nanke Decl #1: Child Name', 'Page 10 - Nanke Declaration', data.childName, { x: 0.735, y: 0.330, width: 0.18, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p10_maternalVillage', 10, 'Nanke Decl #4: Maternal Village', 'Page 10 - Nanke Declaration', matVillage, { x: 0.155, y: 0.456, width: 0.30, height: 0.018 }, { maxLines: 1 });
+    addPunjabi('p10_childName2', 10, 'Nanke Decl #5: Child Name', 'Page 10 - Nanke Declaration', data.childName, { x: 0.390, y: 0.538, width: 0.24, height: 0.018 }, { maxLines: 1 });
 
     // Page 11: DPH-361 Statistical & Legal Birth Report
     addText('p11_dob', 11, 'DPH-361 #1: DOB', 'Page 11 - DPH-361', formatDisplayDate(data.childDob), { x: 0.175, y: 0.168, width: 0.14, height: 0.018 }, { source: 'auto-mapped', fontSize: 8 });
